@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-[var(--border-subtle)]">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-black text-[var(--text-primary)] tracking-tight">Script Vault & A/B Conversion Intelligence</h2>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold">
+                    {{ scripts|length }} Active Templates
+                </span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] mt-0.5">Customize cold outreach hooks, edit templates, and showcase DEGITALDEVS portfolio work.</p>
+        </div>
+        <button onclick="openScriptModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl btn-enterprise-primary text-xs font-bold transition shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Create New Script
+        </button>
+    </div>
+
+    <!-- A/B Conversion Leaderboard -->
+    <div class="luxury-card p-6 rounded-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div class="flex items-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+                <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Script Performance Leaderboard</h3>
+            </div>
+            <span class="text-xs text-[var(--text-muted)]">Live Conversion Metrics</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-[var(--text-secondary)]">
+                <thead class="bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] uppercase text-[10px] font-bold tracking-wider border-b border-[var(--border-subtle)]">
+                    <tr>
+                        <th class="py-3 px-4">Script Name & Preview</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4 text-center">DMs Sent</th>
+                        <th class="py-3 px-4 text-center">Replies</th>
+                        <th class="py-3 px-4 text-center">Reply Rate</th>
+                        <th class="py-3 px-4 text-right">Revenue Won</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border-subtle)] font-medium">
+                    {% for s in scripts %}
+                    <tr class="hover:bg-[var(--border-subtle)]/40 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-[var(--text-primary)]">{{ s.name }}</span>
+                                {% if s.is_default %}
+                                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">DEFAULT</span>
+                                {% endif %}
+                                {% if loop.first and s.reply_count > 0 %}
+                                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">🏆 TOP PERFORMER</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-[11px] text-[var(--text-secondary)] truncate max-w-md mt-1 font-sans">{{ s.content }}</p>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--text-secondary)] text-[11px] border border-[var(--border-subtle)]">{{ s.category }}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-mono text-[var(--text-primary)]">{{ s.sent_count }}</td>
+                        <td class="py-3.5 px-4 text-center font-mono text-purple-400 font-bold">{{ s.reply_count }}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded font-mono font-bold text-xs {% if s.reply_rate >= 15 %}bg-emerald-500/15 text-emerald-400 border border-emerald-500/30{% elif s.reply_rate >= 8 %}bg-amber-500/15 text-amber-300 border border-amber-500/30{% else %}bg-[var(--border-subtle)] text-[var(--text-muted)]{% endif %}">
+                                {{ s.reply_rate }}%
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-mono font-bold text-emerald-400">
+                            ${{ "%.0f"|format(s.revenue_generated) }}
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button onclick="openEditScriptModal({{ s.id }})" class="p-1.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 rounded-lg transition" title="Edit Script Content">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                                {% if not s.is_default %}
+                                <button onclick="setDefaultScript({{ s.id }})" class="p-1.5 text-[var(--text-muted)] hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition" title="Set as default">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </button>
+                                {% endif %}
+                                <button onclick="deleteScript({{ s.id }})" class="p-1.5 text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/15 rounded-lg transition" title="Delete Script">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Portfolio & Dynamic Placeholders Guide -->
+    <div class="luxury-card p-5 rounded-2xl text-xs space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+            <h4 class="font-bold text-[var(--text-primary)] uppercase tracking-wider text-[10px] flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+                DEGITALDEVS Portfolio Link & Merge Tags
+            </h4>
+            <span class="text-[11px] text-cyan-400 font-mono">https://degitaldevs.com</span>
+        </div>
+        <p class="text-[11px] text-[var(--text-secondary)]">All scripts automatically include the clickable portfolio callout to build immediate authority. Use these dynamic variables inside custom scripts:</p>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
+            <div><span class="text-[var(--text-muted)] font-sans">Business:</span> <code class="text-indigo-300">&#123;&#123;business_name&#125;&#125;</code></div>
+            <div><span class="text-[var(--text-muted)] font-sans">City:</span> <code class="text-indigo-300">&#123;&#123;city&#125;&#125;</code></div>
+            <div><span class="text-[var(--text-muted)] font-sans">Country:</span> <code class="text-indigo-300">&#123;&#123;country&#125;&#125;</code></div>
+            <div><span class="text-[var(--text-muted)] font-sans">Audit Flaw:</span> <code class="text-amber-300">&#123;&#123;detected_issue&#125;&#125;</code></div>
+            <div><span class="text-[var(--text-muted)] font-sans">Portfolio Link:</span> <code class="text-cyan-300">&#123;&#123;portfolio_url&#125;&#125;</code></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Create New Script -->
+<div id="modal-script" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div>
+                <h3 class="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider">Create Script Template</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Use placeholders to automatically personalize each outreach DM.</p>
+            </div>
+            <button onclick="closeScriptModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <form id="form-script" onsubmit="submitScript(event)" class="mt-4 space-y-3 text-xs">
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Script Name</label>
+                <input type="text" name="name" required placeholder="e.g. MedSpa High-Ticket Offer Hook" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Category</label>
+                <select name="category" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                    <option value="MedSpa & Aesthetics">MedSpa & Aesthetics</option>
+                    <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                    <option value="Retail & Boutiques">Retail & Boutiques</option>
+                    <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                    <option value="Follow-up">Follow-up</option>
+                    <option value="General">General</option>
+                </select>
+            </div>
+            <div>
+                <div class="flex items-center justify-between">
+                    <label class="font-bold text-[var(--text-secondary)]">Script Content</label>
+                    <button type="button" onclick="insertPortfolioTag('create')" class="text-[10px] text-cyan-400 hover:underline flex items-center gap-1 font-mono">
+                        <i data-lucide="plus" class="w-2.5 h-2.5"></i> Append Portfolio Link
+                    </button>
+                </div>
+                <textarea id="create-script-content" name="content" rows="6" required placeholder="Hey &#123;&#123;business_name&#125;&#125; team! Saw your ad in &#123;&#123;city&#125;&#125;...&#10;&#10;Live Work & Case Studies: https://degitaldevs.com&#10;— Sasmitha Kannangara | DEGITALDEVS (Award-Winning Web & Tech Co)" class="w-full luxury-input rounded-xl p-3 text-xs mt-1 leading-relaxed font-sans"></textarea>
+            </div>
+            <div class="mt-5 flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="closeScriptModal()" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl btn-enterprise-primary font-bold">Save Template</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Edit Script -->
+<div id="modal-edit-script" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div>
+                <h3 class="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-4 h-4 text-indigo-400"></i>
+                    Edit Script Template
+                </h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Customize your outreach pitch and portfolio link.</p>
+            </div>
+            <button onclick="closeEditScriptModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <form id="form-edit-script" onsubmit="submitEditScript(event)" class="mt-4 space-y-3 text-xs">
+            <input type="hidden" id="edit-script-id" name="script_id">
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Script Name</label>
+                <input type="text" id="edit-script-name" name="name" required class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Category</label>
+                <select id="edit-script-category" name="category" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                    <option value="MedSpa & Aesthetics">MedSpa & Aesthetics</option>
+                    <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                    <option value="Retail & Boutiques">Retail & Boutiques</option>
+                    <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                    <option value="Follow-up">Follow-up</option>
+                    <option value="General">General</option>
+                </select>
+            </div>
+            <div>
+                <div class="flex items-center justify-between">
+                    <label class="font-bold text-[var(--text-secondary)]">Script Content</label>
+                    <button type="button" onclick="insertPortfolioTag('edit')" class="text-[10px] text-cyan-400 hover:underline flex items-center gap-1 font-mono">
+                        <i data-lucide="plus" class="w-2.5 h-2.5"></i> Append Portfolio Link
+                    </button>
+                </div>
+                <textarea id="edit-script-content" name="content" rows="6" required class="w-full luxury-input rounded-xl p-3 text-xs mt-1 leading-relaxed font-sans"></textarea>
+            </div>
+            <div class="mt-5 flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="closeEditScriptModal()" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl btn-enterprise-primary font-bold">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openScriptModal() { document.getElementById('modal-script').classList.remove('hidden'); }
+    function closeScriptModal() { document.getElementById('modal-script').classList.add('hidden'); }
+
+    function openEditScriptModalUI() { document.getElementById('modal-edit-script').classList.remove('hidden'); }
+    function closeEditScriptModal() { document.getElementById('modal-edit-script').classList.add('hidden'); }
+
+    async function openEditScriptModal(scriptId) {
+        try {
+            const res = await fetch(`/api/scripts/${scriptId}`);
+            const data = await res.json();
+            if (!data.success) {
+                showToast('Failed to load script', true);
+                return;
+            }
+            const s = data.script;
+            document.getElementById('edit-script-id').value = s.id;
+            document.getElementById('edit-script-name').value = s.name;
+            document.getElementById('edit-script-category').value = s.category;
+            document.getElementById('edit-script-content').value = s.content;
+
+            openEditScriptModalUI();
+            lucide.createIcons();
+        } catch (e) {
+            showToast('Error loading script', true);
+        }
+    }
+
+    function insertPortfolioTag(target) {
+        const field = target === 'create' ? document.getElementById('create-script-content') : document.getElementById('edit-script-content');
+        const textToAppend = "\n\nLive Work & Case Studies: https://degitaldevs.com\n— Sasmitha Kannangara | DEGITALDEVS (Award-Winning Web & Tech Co)";
+        if (!field.value.includes('https://degitaldevs.com')) {
+            field.value = field.value.trim() + textToAppend;
+        } else {
+            showToast('Portfolio link is already included!');
+        }
+    }
+
+    async function submitScript(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await fetch('/api/scripts', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Script template saved!');
+                closeScriptModal();
+                setTimeout(() => location.reload(), 600);
+            }
+        } catch (e) {
+            showToast('Error saving script', true);
+        }
+    }
+
+    async function submitEditScript(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await fetch('/api/scripts', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Script template updated successfully!');
+                closeEditScriptModal();
+                setTimeout(() => location.reload(), 600);
+            }
+        } catch (e) {
+            showToast('Error updating script', true);
+        }
+    }
+
+    async function setDefaultScript(id) {
+        try {
+            await fetch(`/api/scripts/${id}/default`, { method: 'POST' });
+            showToast('Default script updated!');
+            setTimeout(() => location.reload(), 600);
+        } catch (e) {
+            showToast('Error setting default', true);
+        }
+    }
+
+    async function deleteScript(id) {
+        if (!confirm('Are you sure you want to delete this script?')) return;
+        try {
+            await fetch(`/api/scripts/${id}`, { method: 'DELETE' });
+            showToast('Script deleted');
+            setTimeout(() => location.reload(), 600);
+        } catch (e) {
+            showToast('Error deleting script', true);
+        }
+    }
+</script>
+{% endblock %}

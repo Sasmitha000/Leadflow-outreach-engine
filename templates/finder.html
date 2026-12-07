@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6 max-w-5xl mx-auto">
+
+    <!-- Header -->
+    <div class="pb-2 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-2">
+            <h2 class="text-xl font-black text-[var(--text-primary)] tracking-tight">Automated Ad Harvester & Lead Finder</h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--accent)] border border-[var(--border-subtle)] font-bold">
+                Meta Ads Engine
+            </span>
+        </div>
+        <p class="text-xs text-[var(--text-secondary)] mt-0.5">Discover active commercial advertisers driving traffic to WhatsApp or Linktree without an optimized agency website.</p>
+    </div>
+
+    <!-- 1. The Automated Ad Harvester Card -->
+    <div class="luxury-card p-6 rounded-2xl space-y-4 relative">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div class="flex items-center gap-2.5">
+                <div class="w-2 h-2 rounded-full bg-[var(--accent)]"></div>
+                <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Automated Harvester (WhatsApp & Zero-Website Filter)</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[var(--border-subtle)] text-[var(--accent)] border border-[var(--border-subtle)]">
+                Autonomous
+            </span>
+        </div>
+
+        <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Queries live Meta Ad campaigns, filters out brands that already possess high-converting websites, and isolates prospects whose primary CTA is <b>"Send WhatsApp Message"</b> or a rudimentary <b>Linktree / Bridge page</b>.
+        </p>
+
+        <form id="form-harvester" onsubmit="runHarvester(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Target Market</label>
+                    <select id="harvest-country" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka (Local)</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                        <option value="CA">🇨🇦 Canada</option>
+                        <option value="AE">🇦🇪 UAE / Dubai</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="font-bold text-[var(--text-secondary)]">Commercial Keyword or Niche</label>
+                    <input type="text" id="harvest-keyword" value="jewellery" placeholder="e.g. dentist, jewellery in Kandy, salon in Galle, hotel" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Filter Precision</label>
+                    <select id="harvest-filter" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="whatsapp_and_linktree">WhatsApp & Linktree Ads</option>
+                        <option value="whatsapp_only">WhatsApp CTA Exclusively</option>
+                        <option value="no_website_only">Zero Website / Direct DM</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Optional Meta Graph API Access Token Field -->
+            <div class="pt-1">
+                <details class="text-xs group">
+                    <summary class="cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium flex items-center gap-1.5 list-none">
+                        <i data-lucide="key" class="w-3.5 h-3.5 text-blue-400"></i>
+                        <span>Advanced: Connect Official Meta Graph API Token (Optional)</span>
+                        <span class="text-[10px] text-[var(--text-muted)] group-open:hidden">• Click to expand</span>
+                    </summary>
+                    <div class="mt-2.5 p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] space-y-2">
+                        <label class="text-[11px] font-bold text-[var(--text-secondary)]">Meta User / System User Access Token</label>
+                        <input type="password" id="harvest-meta-token" placeholder="EAABwz..." class="w-full luxury-input rounded-xl px-3 py-1.5 text-xs font-mono">
+                        <p class="text-[10px] text-[var(--text-muted)]">Meta's API only returns commercial ads delivered in the EU/UK, so it is used only for those countries. Everywhere else LeadFlow searches OpenStreetMap; for other markets, search the Ad Library website and paste results into the importer.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-[var(--text-muted)] font-medium text-xs">Batch Harvest Target:</span>
+                    <button type="button" onclick="setHarvestCount(5)" class="btn-count px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--border-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] transition" data-count="5">5 Leads</button>
+                    <button type="button" onclick="setHarvestCount(10)" class="btn-count px-3 py-1 rounded-lg text-xs font-bold bg-[var(--border-elevated)] text-[var(--text-primary)] border border-[var(--border-elevated)] transition" data-count="10">10 Leads</button>
+                    <button type="button" onclick="setHarvestCount(25)" class="btn-count px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--border-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] transition" data-count="25">25 Leads</button>
+                </div>
+
+                <button type="submit" id="btn-harvest" class="flex items-center gap-2 px-5 py-2.5 rounded-xl btn-enterprise-primary font-bold text-xs transition shadow-md">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Execute Harvest</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Live Harvest Results Container (hidden by default) -->
+        <div id="harvest-results-box" class="hidden mt-4 pt-4 border-t border-[var(--border-subtle)] space-y-3">
+            <div class="flex items-center justify-between">
+                <span id="harvest-status-text" class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i> Harvest Completed Successfully!
+                </span>
+                <a href="/" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/25 transition">
+                    Open in Power DM Mode <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                </a>
+            </div>
+            <div id="harvest-leads-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- 2. Live Meta Ad Library Manual Query Builder -->
+    <div class="luxury-card p-6 rounded-2xl space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+            <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Manual Query Builder for Official Meta Ad Library</h3>
+            <span class="text-xs text-[var(--text-muted)]">Ad Library website search</span>
+        </div>
+        <p class="text-xs text-[var(--text-secondary)]">Generate targeted direct query parameters to inspect live ads inside Meta's official library web interface:</p>
+        
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                <span class="font-semibold text-[var(--text-muted)] text-[11px] uppercase tracking-wider mr-1">Presets:</span>
+                <button onclick="setSearchPreset('LK', 'Jewelry Boutique')" class="px-2.5 py-1 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition">LK Boutique</button>
+                <button onclick="setSearchPreset('US', 'MedSpa Botox')" class="px-2.5 py-1 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition">US MedSpa</button>
+                <button onclick="setSearchPreset('GB', 'Roofing Repair')" class="px-2.5 py-1 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition">UK Roofing</button>
+                <button onclick="setSearchPreset('AU', 'Cosmetic Dental')" class="px-2.5 py-1 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition">AU Dental</button>
+            </div>
+
+            <button onclick="openMetaAdLibrary()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-bold text-xs border border-blue-500/25 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
+                Launch Meta Ad Library
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Rapid Queue Ingestion Box -->
+    <div class="luxury-card p-6 rounded-2xl space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+            <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Single Lead Quick Intake</h3>
+            <span class="text-xs text-[var(--text-muted)]">Automatic Weakness Audit & Local Time</span>
+        </div>
+
+        <form id="form-quick-add" onsubmit="submitQuickAdd(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Business Name *</label>
+                    <input type="text" id="qa-name" required placeholder="e.g. LUXE LIFE Boutique" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Instagram Handle</label>
+                    <input type="text" id="qa-handle" placeholder="@luxelife_lk" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Ad Link / WhatsApp / Website</label>
+                    <input type="text" id="qa-url" placeholder="https://wa.me/... or https://linktr.ee/..." class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Niche</label>
+                    <select id="qa-niche" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="Auto">✨ Auto-Detect from Name & URL</option>
+                        <option value="MedSpa / Aesthetics">MedSpa / Aesthetics</option>
+                        <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                        <option value="Retail & Boutiques">Retail & Boutiques</option>
+                        <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                        <option value="Professional & B2B Services">Professional & B2B Services</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Country</label>
+                    <select id="qa-country" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka (Local)</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                        <option value="CA">🇨🇦 Canada</option>
+                        <option value="AE">🇦🇪 UAE / Dubai</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">City / Region (Timezone)</label>
+                    <input type="text" id="qa-city" placeholder="e.g. Colombo, Miami, London, Sydney" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" class="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-enterprise-primary font-bold text-xs transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    Audit & Queue Prospect
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedHarvestCount = 25;
+
+    function setHarvestCount(num) {
+        selectedHarvestCount = num;
+        document.querySelectorAll('.btn-count').forEach(btn => {
+            if (parseInt(btn.dataset.count) === num) {
+                btn.className = 'btn-count px-3 py-1 rounded-lg text-xs font-bold bg-[var(--border-elevated)] text-[var(--text-primary)] border border-[var(--border-elevated)] transition';
+            } else {
+                btn.className = 'btn-count px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--border-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] transition';
+            }
+        });
+    }
+
+    async function runHarvester(e) {
+        e.preventDefault();
+        const country = document.getElementById('harvest-country').value;
+        const keyword = document.getElementById('harvest-keyword').value;
+        const filterType = document.getElementById('harvest-filter').value;
+        const btn = document.getElementById('btn-harvest');
+        const originalHtml = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> <span>Scanning Campaigns...</span>';
+        lucide.createIcons();
+
+        const tokenInput = document.getElementById('harvest-meta-token');
+        const metaToken = tokenInput ? tokenInput.value.trim() : '';
+
+        const formData = new FormData();
+        formData.append('country', country);
+        formData.append('keyword', keyword);
+        formData.append('target_count', selectedHarvestCount);
+        formData.append('filter_type', filterType);
+        if (metaToken) {
+            formData.append('meta_access_token', metaToken);
+        }
+
+        try {
+            const res = await fetch('/api/harvester/run', { method: 'POST', body: formData });
+            const data = await res.json();
+            
+            if (data.success) {
+                if (data.harvested_count === 0) {
+                    showToast(data.note || 'No new leads found. Try another niche or city.', true);
+                } else {
+                    showToast(`Found ${data.harvested_count} new leads${data.note ? ' · ' + data.note : ''}`);
+                }
+                renderHarvestResults(data.leads, country);
+            } else {
+                showToast('Harvester encountered an error', true);
+            }
+        } catch (e) {
+            showToast('Failed to run harvester', true);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            lucide.createIcons();
+        }
+    }
+
+    function renderHarvestResults(leads, country) {
+        const box = document.getElementById('harvest-results-box');
+        const list = document.getElementById('harvest-leads-list');
+        box.classList.remove('hidden');
+        list.innerHTML = '';
+
+        leads.forEach(l => {
+            const item = document.createElement('div');
+            item.className = 'p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-xs';
+            item.innerHTML = `
+                <div class="min-w-0 flex-1">
+                    <div class="font-bold text-[var(--text-primary)] text-sm flex items-center gap-2">
+                        <span>${l.business_name}</span>
+                        <a href="https://instagram.com/${l.ig_handle}" target="_blank" class="text-[var(--accent)] hover:underline font-mono text-xs flex items-center gap-1">
+                            <span>@${l.ig_handle}</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                        <span class="text-xs text-[var(--text-muted)]">(${l.city || l.country})</span>
+                    </div>
+                    <p class="text-[var(--text-secondary)] text-xs mt-1">${l.audit_issue}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="${l.ad_link}" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/25 hover:bg-blue-500/20 flex items-center gap-1 transition" title="Inspect Live Ads in Meta Ad Library">
+                        <i data-lucide="search" class="w-3 h-3"></i>
+                        <span>Meta Ad Library</span>
+                    </a>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                        <i data-lucide="check" class="w-3 h-3"></i>
+                        <span>Queued</span>
+                    </span>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+        lucide.createIcons();
+    }
+
+    function setSearchPreset(country, keyword) {
+        document.getElementById('harvest-country').value = country;
+        document.getElementById('harvest-keyword').value = keyword;
+    }
+
+    function openMetaAdLibrary() {
+        const country = document.getElementById('harvest-country').value;
+        const keyword = encodeURIComponent(document.getElementById('harvest-keyword').value);
+        const url = `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${country}&q=${keyword}&search_type=keyword_unordered&media_type=all`;
+        window.open(url, '_blank');
+    }
+
+    async function submitQuickAdd(e) {
+        e.preventDefault();
+        const name = document.getElementById('qa-name').value.trim();
+        const handle = document.getElementById('qa-handle').value.trim();
+        const url = document.getElementById('qa-url').value.trim();
+        const niche = document.getElementById('qa-niche').value;
+        const country = document.getElementById('qa-country').value;
+        const city = document.getElementById('qa-city').value.trim();
+
+        const formData = new FormData();
+        formData.append('business_name', name);
+        formData.append('ig_handle', handle);
+        formData.append('website_url', url);
+        formData.append('niche', niche);
+        formData.append('country', country);
+        formData.append('city', city);
+
+        try {
+            const res = await fetch('/api/leads', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Lead audited & added to queue!');
+                document.getElementById('qa-name').value = '';
+                document.getElementById('qa-handle').value = '';
+                document.getElementById('qa-url').value = '';
+                document.getElementById('qa-city').value = '';
+            }
+        } catch (e) {
+            showToast('Error adding lead', true);
+        }
+    }
+</script>
+{% endblock %}

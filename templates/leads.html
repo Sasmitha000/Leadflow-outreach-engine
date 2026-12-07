@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Action Buttons -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-[var(--border-subtle)]">
+        <div>
+            <div class="flex items-center gap-2">
+                <h2 class="text-xl font-black text-[var(--text-primary)] tracking-tight">Leads Intelligence Directory</h2>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                    {{ leads|length }} Qualified Prospects
+                </span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] mt-0.5">Filter, audit, edit, and organize prospects for outbound dispatch.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openImportModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-semibold border border-[var(--border-subtle)] transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Bulk Import / Paste
+            </button>
+            <button onclick="openAddLeadModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl btn-enterprise-primary text-xs font-bold transition shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add Single Lead
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="luxury-card p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+        <!-- Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[var(--text-muted)] font-semibold text-[11px] uppercase tracking-wider mr-1">Status:</span>
+            {% for s in ['all', 'new', 'queued', 'sent', 'follow_up_due', 'follow_up', 'replied', 'call_booked', 'closed_won', 'no_reply'] %}
+            <a href="/leads?status={{ s }}&niche={{ current_niche }}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition {% if current_status == s %}bg-indigo-600/25 text-indigo-300 border border-indigo-500/35{% else %}text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %}">
+                {% if s == 'follow_up_due' %}⏰ Follow-Up Due{% else %}{{ s|replace('_', ' ')|capitalize }}{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Niche Filter Dropdown -->
+        <div class="flex items-center gap-2">
+            <span class="text-[var(--text-muted)] font-semibold text-[11px] uppercase tracking-wider">Niche:</span>
+            <select onchange="location.href='/leads?status={{ current_status }}&niche=' + this.value" class="luxury-input text-xs rounded-lg px-2.5 py-1 cursor-pointer">
+                <option value="all" {% if current_niche == 'all' %}selected{% endif %}>All Niches</option>
+                <option value="MedSpa / Aesthetics" {% if current_niche == 'MedSpa / Aesthetics' %}selected{% endif %}>MedSpa / Aesthetics</option>
+                <option value="High-Ticket Home Services" {% if current_niche == 'High-Ticket Home Services' %}selected{% endif %}>High-Ticket Home Services</option>
+                <option value="Retail & Boutiques" {% if current_niche == 'Retail & Boutiques' %}selected{% endif %}>Retail & Boutiques</option>
+                <option value="Hospitality & Tourism" {% if current_niche == 'Hospitality & Tourism' %}selected{% endif %}>Hospitality & Tourism</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="luxury-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-[var(--text-secondary)]">
+                <thead class="bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] uppercase text-[10px] font-bold tracking-wider border-b border-[var(--border-subtle)]">
+                    <tr>
+                        <th class="py-3 px-4">Business</th>
+                        <th class="py-3 px-4">Local Time</th>
+                        <th class="py-3 px-4">Niche</th>
+                        <th class="py-3 px-4">Audited Weakness</th>
+                        <th class="py-3 px-4">CMS</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border-subtle)] font-medium">
+                    {% for l in leads %}
+                    <tr class="hover:bg-[var(--border-subtle)]/40 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-[var(--text-primary)]">{{ l.business_name }}</div>
+                            <div class="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5">
+                                {% if l.ig_handle %}
+                                <span class="text-[var(--accent)] font-mono">@{{ l.ig_handle }}</span>
+                                {% endif %}
+                                <span>•</span>
+                                <span>{{ l.city if l.city else l.country }}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-mono font-bold text-[var(--text-primary)]">{{ l.time_info.local_time }}</div>
+                            <span class="text-[10px] font-bold {% if l.time_info.badge_color == 'emerald' %}text-emerald-400{% elif l.time_info.badge_color == 'amber' %}text-amber-400{% else %}text-rose-400{% endif %}">
+                                {{ l.time_info.badge_text }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--text-secondary)] text-[11px] border border-[var(--border-subtle)]">
+                                {{ l.niche }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 max-w-xs truncate" title="{{ l.audit_issue }}">
+                            <span class="text-[var(--text-primary)] font-mono text-[11px]">{{ l.audit_issue }}</span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-[var(--text-muted)]">
+                            {{ l.detected_cms }}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="flex flex-col gap-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
+                                    {% if l.status == 'new' or l.status == 'queued' %}bg-blue-500/10 text-blue-400 border border-blue-500/20
+                                    {% elif l.status == 'sent' %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                                    {% elif l.status == 'follow_up_due' %}bg-amber-500/20 text-amber-300 border border-amber-500/40
+                                    {% elif l.status == 'follow_up' %}bg-purple-500/10 text-purple-400 border border-purple-500/20
+                                    {% elif l.status == 'replied' %}bg-indigo-500/15 text-indigo-300 border border-indigo-500/30
+                                    {% elif l.status == 'call_booked' %}bg-sky-500/10 text-sky-400 border border-sky-500/20
+                                    {% elif l.status == 'closed_won' %}bg-amber-500/15 text-amber-300 border border-amber-500/30
+                                    {% else %}bg-[var(--border-subtle)] text-[var(--text-muted)]{% endif %}">
+                                    {{ l.current_stage or l.status|replace('_', ' ')|capitalize }}
+                                </span>
+                                <span class="text-[9px] font-mono text-[var(--text-muted)]">
+                                    🎯 {{ l.final_outcome or 'In Pipeline' }} • {{ l.preferred_channel|capitalize if l.preferred_channel else 'Instagram' }}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openEditModal({{ l.id }})" class="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)] rounded-lg transition" title="Edit Lead">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                                {% if l.ig_handle %}
+                                <a href="https://ig.me/m/{{ l.ig_handle }}" target="_blank" class="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--border-subtle)] rounded-lg transition" title="Open Instagram DM">
+                                    <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                                </a>
+                                {% endif %}
+                                <button onclick="deleteLead({{ l.id }})" class="p-1.5 text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition" title="Delete Lead">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-[var(--text-muted)]">
+                            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                            <p class="font-medium">No leads found in this view.</p>
+                            <p class="text-[11px] mt-1">Use "Add Single Lead" or the "Ad Harvester" to bring in prospects.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Add Single Lead -->
+<div id="modal-add-lead" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div>
+                <h3 class="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider">Add New Business Lead</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Audits website structure and resolves active timezone.</p>
+            </div>
+            <button onclick="closeAddLeadModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <form id="form-add-lead" onsubmit="submitAddLead(event)" class="mt-4 space-y-3 text-xs">
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Business Name *</label>
+                <input type="text" name="business_name" required placeholder="e.g. Pure Skin Clinic" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Instagram Handle</label>
+                    <input type="text" name="ig_handle" placeholder="@pureskinclinic" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Niche</label>
+                    <select name="niche" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="Auto">✨ Auto-Detect from Name & URL</option>
+                        <option value="MedSpa / Aesthetics">MedSpa / Aesthetics</option>
+                        <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                        <option value="Retail & Boutiques">Retail & Boutiques</option>
+                        <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                        <option value="Professional & B2B Services">Professional & B2B Services</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Country</label>
+                    <select name="country" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka (Local)</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                        <option value="CA">🇨🇦 Canada</option>
+                        <option value="AE">🇦🇪 UAE / Dubai</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">City</label>
+                    <input type="text" name="city" placeholder="e.g. Colombo, Miami, London" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Website or Ad Destination URL</label>
+                <input type="text" name="website_url" placeholder="https://linktr.ee/... or https://..." class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Facebook Page URL</label>
+                <input type="text" name="fb_page_url" placeholder="https://facebook.com/..." class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">WhatsApp Phone</label>
+                <input type="text" name="whatsapp_phone" placeholder="e.g. 94771234567" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div class="mt-5 flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="closeAddLeadModal()" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--text-primary)] text-[var(--bg-root)] font-bold hover:opacity-90">Add Lead</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Bulk Import -->
+<div id="modal-import" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div>
+                <h3 class="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider">Bulk Import / Quick Paste</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Paste Instagram handles or lines from Meta Ad Library.</p>
+            </div>
+            <button onclick="closeImportModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <form id="form-import" onsubmit="submitImport(event)" class="mt-4 space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Default Country</label>
+                    <select name="default_country" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Default Niche</label>
+                    <select name="default_niche" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="MedSpa / Aesthetics">MedSpa / Aesthetics</option>
+                        <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                        <option value="Retail & Boutiques">Retail & Boutiques</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Paste Text Lines or Handles</label>
+                <textarea name="raw_text" rows="6" placeholder="@glowmedspa, https://linktr.ee/glow&#10;@apexroofs, Dallas&#10;@velvetstore, Colombo" class="w-full luxury-input rounded-xl p-3 font-mono text-xs mt-1 leading-relaxed"></textarea>
+            </div>
+            <div class="mt-5 flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--text-primary)] text-[var(--bg-root)] font-bold hover:opacity-90">Import & Audit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Edit Lead -->
+<div id="modal-edit-lead" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <h3 class="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-4 h-4 text-[var(--accent)]"></i>
+                Edit Lead Details
+            </h3>
+            <button onclick="closeEditModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form id="form-edit-lead" onsubmit="submitEditLead(event)" class="mt-4 space-y-3 text-xs">
+            <input type="hidden" id="edit-id" name="lead_id">
+            
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Business Name</label>
+                <input type="text" id="edit-name" name="business_name" required class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Instagram Handle</label>
+                    <input type="text" id="edit-handle" name="ig_handle" placeholder="@username" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Niche</label>
+                    <select id="edit-niche" name="niche" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="MedSpa / Aesthetics">MedSpa / Aesthetics</option>
+                        <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                        <option value="Retail & Boutiques">Retail & Boutiques</option>
+                        <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                        <option value="Professional & B2B Services">Professional & B2B Services</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Country</label>
+                    <select id="edit-country" name="country" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka (Local)</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                        <option value="CA">🇨🇦 Canada</option>
+                        <option value="AE">🇦🇪 UAE / Dubai</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">City / Region (Timezone)</label>
+                    <input type="text" id="edit-city" name="city" placeholder="e.g. Colombo, Miami, Dallas, London" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Outreach Status</label>
+                    <select id="edit-status" name="status" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="new">New</option>
+                        <option value="queued">Queued</option>
+                        <option value="sent">Sent (1st DM)</option>
+                        <option value="follow_up_due">⏰ Follow-Up Due (48h)</option>
+                        <option value="follow_up">Follow-Up Sent</option>
+                        <option value="replied">Replied</option>
+                        <option value="call_booked">Call Booked</option>
+                        <option value="closed_won">Closed Won</option>
+                        <option value="no_reply">Cold / No Reply</option>
+                        <option value="skipped">Skipped</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Deal Value ($ USD)</label>
+                    <input type="number" id="edit-deal-value" name="deal_value" step="50" class="w-full luxury-input rounded-xl px-3 py-2 font-mono mt-1">
+                </div>
+            </div>
+
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Audited Issue / Sales Hook</label>
+                <input type="text" id="edit-issue" name="audit_issue" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Website or Ad Link</label>
+                <input type="text" id="edit-url" name="website_url" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">WhatsApp Phone</label>
+                    <input type="text" id="edit-phone" name="whatsapp_phone" placeholder="e.g. 94771234567 or +1..." class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Preferred Channel</label>
+                    <select id="edit-channel" name="preferred_channel" class="w-full luxury-input rounded-xl px-3 py-2 mt-1">
+                        <option value="instagram">Instagram</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="facebook">Messenger</option>
+                        <option value="linkedin">LinkedIn</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-between items-center pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="deleteFromEditModal()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Lead
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[var(--text-primary)] text-[var(--bg-root)] font-bold hover:opacity-90">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openAddLeadModal() { document.getElementById('modal-add-lead').classList.remove('hidden'); }
+    function closeAddLeadModal() { document.getElementById('modal-add-lead').classList.add('hidden'); }
+    function openImportModal() { document.getElementById('modal-import').classList.remove('hidden'); }
+    function closeImportModal() { document.getElementById('modal-import').classList.add('hidden'); }
+
+    function closeEditModal() { document.getElementById('modal-edit-lead').classList.add('hidden'); }
+
+    async function openEditModal(leadId) {
+        try {
+            const res = await fetch(`/api/leads/${leadId}`);
+            const data = await res.json();
+            if (!data.success) {
+                showToast('Failed to load lead details', true);
+                return;
+            }
+            const l = data.lead;
+            document.getElementById('edit-id').value = l.id;
+            document.getElementById('edit-name').value = l.business_name || '';
+            document.getElementById('edit-handle').value = l.ig_handle || '';
+            document.getElementById('edit-niche').value = l.niche || 'General';
+            document.getElementById('edit-country').value = (l.country || 'US').toUpperCase();
+            document.getElementById('edit-city').value = l.city || '';
+            document.getElementById('edit-status').value = l.status || 'new';
+            document.getElementById('edit-deal-value').value = l.deal_value || 0;
+            document.getElementById('edit-issue').value = l.audit_issue || '';
+            document.getElementById('edit-url').value = l.website_url || '';
+            document.getElementById('edit-phone').value = l.whatsapp_phone || '';
+            const channelEl = document.getElementById('edit-channel');
+            if (channelEl) channelEl.value = l.preferred_channel || 'instagram';
+
+            document.getElementById('modal-edit-lead').classList.remove('hidden');
+            lucide.createIcons();
+        } catch (e) {
+            showToast('Error loading lead', true);
+        }
+    }
+
+    async function submitEditLead(e) {
+        e.preventDefault();
+        const leadId = document.getElementById('edit-id').value;
+        const formData = new FormData(e.target);
+
+        try {
+            const res = await fetch(`/api/leads/${leadId}/edit`, { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Lead updated successfully!');
+                closeEditModal();
+                setTimeout(() => location.reload(), 600);
+            } else {
+                showToast('Failed to update lead', true);
+            }
+        } catch (e) {
+            showToast('Error saving changes', true);
+        }
+    }
+
+    async function deleteFromEditModal() {
+        const leadId = document.getElementById('edit-id').value;
+        if (!leadId) return;
+        closeEditModal();
+        await deleteLead(leadId);
+    }
+
+    async function submitAddLead(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await fetch('/api/leads', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Lead added and audited successfully!');
+                closeAddLeadModal();
+                setTimeout(() => location.reload(), 800);
+            }
+        } catch (e) {
+            showToast('Error adding lead', true);
+        }
+    }
+
+    async function submitImport(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await fetch('/api/leads/import', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`Imported ${data.imported_count} leads successfully!`);
+                closeImportModal();
+                setTimeout(() => location.reload(), 800);
+            }
+        } catch (e) {
+            showToast('Error importing leads', true);
+        }
+    }
+
+    async function deleteLead(id) {
+        if (!confirm('Are you sure you want to remove this lead?')) return;
+        try {
+            await fetch(`/api/leads/${id}`, { method: 'DELETE' });
+            showToast('Lead deleted');
+            setTimeout(() => location.reload(), 600);
+        } catch (e) {
+            showToast('Error deleting lead', true);
+        }
+    }
+</script>
+{% endblock %}

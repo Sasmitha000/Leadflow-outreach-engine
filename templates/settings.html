@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6 max-w-4xl mx-auto">
+
+    <!-- Header -->
+    <div class="pb-2 border-b border-[var(--border-subtle)]">
+        <div class="flex items-center gap-2">
+            <h2 class="text-xl font-black text-[var(--text-primary)] tracking-tight">System Configuration & Integrations</h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                v2.4.0 Elite
+            </span>
+        </div>
+        <p class="text-xs text-[var(--text-secondary)] mt-0.5">Configure agency branding, Telegram mobile companion bot, and Google Gemini AI API key.</p>
+    </div>
+
+    <!-- Main Settings Form -->
+    <form id="form-settings" onsubmit="submitSettings(event)" class="space-y-6">
+
+        <!-- Card 1: Agency Branding & Authority Profile -->
+        <div class="luxury-card p-6 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="award" class="w-4 h-4 text-[var(--accent)]"></i>
+                    <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Agency Profile & Outbound Signature</h3>
+                </div>
+                <span class="text-xs text-[var(--text-muted)]">Global Branding</span>
+            </div>
+            
+            <p class="text-xs text-[var(--text-secondary)]">
+                These credentials build instant client authority and are automatically dynamically merged into the bottom of all dispatched outreach messages.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Your Full Name</label>
+                    <input type="text" name="my_name" value="{{ settings.my_name or 'Sasmitha Kannangara' }}" class="w-full luxury-input rounded-xl px-3.5 py-2.5 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Agency Name</label>
+                    <input type="text" name="my_agency_name" value="{{ settings.my_agency_name or 'DEGITALDEVS' }}" class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-bold mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Portfolio Website / Domain</label>
+                    <input type="text" name="my_portfolio_url" value="{{ settings.my_portfolio_url or 'degitaldevs.com' }}" placeholder="degitaldevs.com" class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-mono mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Authority Credential Badge</label>
+                    <input type="text" name="my_authority_badge" value="{{ settings.my_authority_badge or 'Award-Winning Tech Company' }}" placeholder="Award-Winning Tech Company" class="w-full luxury-input rounded-xl px-3.5 py-2.5 mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Daily Morning DM Target</label>
+                    <input type="number" name="daily_dm_target" value="{{ settings.daily_dm_target or '50' }}" class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-mono mt-1">
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs">
+                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Dynamic Outbound Signature Preview:</span>
+                <div class="mt-1 font-mono text-[11px] text-[var(--text-primary)]">
+                    — Sasmitha Kannangara | DEGITALDEVS (Award-Winning Tech Company) • degitaldevs.com
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Telegram Mobile Bot Integration -->
+        <div class="luxury-card p-6 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-sky-400"></i>
+                    <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Telegram Mobile Companion Bot (Free)</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--border-subtle)] text-sky-400 border border-[var(--border-subtle)]">Mobile DMing</span>
+            </div>
+            
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Receive interactive prospect cards on your phone with <b>tap-to-copy scripts</b> and <b>1-tap Instagram mobile app opening</b> so you can dispatch DMs on the go.
+            </p>
+
+            <div class="p-4 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-2 text-xs text-[var(--text-secondary)]">
+                <div class="font-bold text-[var(--text-primary)] uppercase text-[10px] tracking-wider">60-Second Setup Guide:</div>
+                <div class="flex items-start gap-2">
+                    <span class="font-mono text-sky-400 font-bold">1.</span>
+                    <span>Open Telegram and message <b>@BotFather</b>. Send <code>/newbot</code> and follow prompts to get your bot token.</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-mono text-sky-400 font-bold">2.</span>
+                    <span>Search for your newly created bot on Telegram and tap <b>/start</b> (essential for permission).</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-mono text-sky-400 font-bold">3.</span>
+                    <span>Message <b>@userinfobot</b> on Telegram to retrieve your numeric <b>Id</b> and paste it below.</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Telegram Bot Token</label>
+                    <input type="text" id="tg-token" name="telegram_bot_token" value="{{ settings.telegram_bot_token or '' }}" placeholder="123456789:ABCdefGhIJKlmNoPQRstuVWXyz" class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-mono mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Your Telegram Chat ID</label>
+                    <input type="text" id="tg-chat" name="telegram_chat_id" value="{{ settings.telegram_chat_id or '' }}" placeholder="e.g. 987654321" class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-mono mt-1">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="testTelegram()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5 text-sky-400"></i>
+                    Test Connection & Send Ping
+                </button>
+            </div>
+        </div>
+
+        <!-- Card 3: Google Gemini API (Free Tier) -->
+        <div class="luxury-card p-6 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-[var(--accent)]"></i>
+                    <h3 class="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider">Google Gemini API (1-Click AI Hook Polish)</h3>
+                </div>
+                <span class="text-xs text-[var(--text-muted)]">100% Free Tier</span>
+            </div>
+            
+            <p class="text-xs text-[var(--text-secondary)]">
+                Powers the <b>"1-Click AI Polish"</b> button in the dispatcher. Google AI Studio provides a free tier with zero charge. Obtain a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[var(--accent)] underline hover:opacity-80">Google AI Studio</a>. If left blank, the system automatically uses smart deterministic scripts.
+            </p>
+            <div class="text-xs">
+                <label class="font-bold text-[var(--text-secondary)]">Gemini API Key</label>
+                <input type="password" name="gemini_api_key" value="{{ settings.gemini_api_key or '' }}" placeholder="AIzaSy..." class="w-full luxury-input rounded-xl px-3.5 py-2.5 font-mono mt-1">
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex justify-end pt-2">
+            <button type="submit" class="flex items-center gap-2 px-6 py-2.5 rounded-xl btn-enterprise-primary font-bold text-xs transition shadow-md">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                Save All Settings
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function submitSettings(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await fetch('/api/settings', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Settings saved successfully!');
+            }
+        } catch (e) {
+            showToast('Error saving settings', true);
+        }
+    }
+
+    async function testTelegram() {
+        const token = document.getElementById('tg-token').value.trim();
+        const chat = document.getElementById('tg-chat').value.trim();
+        if (!token || !chat) {
+            showToast('Please enter both Bot Token and Chat ID', true);
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('telegram_bot_token', token);
+        formData.append('telegram_chat_id', chat);
+
+        try {
+            const res = await fetch('/api/telegram/test', { method: 'POST', body: formData });
+            const data = await res.json();
+            showToast(data.message, !data.success);
+        } catch (e) {
+            showToast('Failed to connect to Telegram API', true);
+        }
+    }
+</script>
+{% endblock %}

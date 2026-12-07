@@ -1,0 +1,1461 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-5">
+
+    <!-- Global Multi-Market World Clock Bar & Session Sprint Timer (Apple Mission Control) -->
+    <div class="luxury-card p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs border border-[var(--border-subtle)]">
+        
+        <!-- Live World Clocks (LK, UK, AUS, USA, Canada, UAE) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- 🇱🇰 Sri Lanka (Colombo) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="Sri Lanka (Colombo) - Local Headquarters">
+                <span class="text-base">🇱🇰</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">LK (HQ)</span>
+                        <span id="clock-badge-lk" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-lk" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- 🇬🇧 United Kingdom (London) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="United Kingdom (London - GMT)">
+                <span class="text-base">🇬🇧</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">UK (London)</span>
+                        <span id="clock-badge-uk" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-uk" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- 🇦🇺 Australia (Sydney) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="Australia (Sydney - AEST)">
+                <span class="text-base">🇦🇺</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">AUS (Sydney)</span>
+                        <span id="clock-badge-au" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-au" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- 🇺🇸 United States (New York) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="United States (New York - EST)">
+                <span class="text-base">🇺🇸</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">USA (NY)</span>
+                        <span id="clock-badge-us" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-us" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- 🇨🇦 Canada (Toronto) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="Canada (Toronto - EST)">
+                <span class="text-base">🇨🇦</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">Canada (TOR)</span>
+                        <span id="clock-badge-ca" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-ca" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- 🇦🇪 United Arab Emirates (Dubai) -->
+            <div class="clock-box flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="United Arab Emirates (Dubai - GST)">
+                <span class="text-base">🇦🇪</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">UAE (Dubai)</span>
+                        <span id="clock-badge-ae" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <span id="clock-time-ae" class="text-xs sm:text-sm font-mono font-bold text-[var(--text-primary)]">--:--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outreach Sprint Stopwatch Timer -->
+        <div class="flex items-center gap-3 bg-[var(--bg-input)] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] shadow-inner">
+            <div class="flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-blue-400"></i>
+                <div class="flex flex-col">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Sprint Timer</span>
+                    <span id="session-timer-display" class="font-mono font-black text-sm sm:text-base text-[var(--text-primary)] tracking-tight">00:00</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 border-l border-[var(--border-subtle)] pl-2.5">
+                <button type="button" id="btn-session-timer-toggle" onclick="toggleSessionTimer()" class="p-1.5 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] transition" title="Start / Pause Session Timer">
+                    <i data-lucide="pause" class="w-3.5 h-3.5 text-amber-500"></i>
+                </button>
+                <button type="button" onclick="resetSessionTimer()" class="p-1.5 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] transition" title="Reset Session Timer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[var(--text-secondary)]"></i>
+                </button>
+            </div>
+            <div class="border-l border-[var(--border-subtle)] pl-2.5 hidden sm:block">
+                <span id="session-pace-text" class="text-[10px] font-medium text-[var(--text-muted)]">Target: &lt; 45m</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Top Section: Apple Activity Ring & Executive KPI Cards (Clean, Balanced & Compact) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- Card 1: Apple Activity Ring & Daily 50 Sprint (4 cols) -->
+        <div class="lg:col-span-4 luxury-card p-4 rounded-2xl flex items-center justify-between gap-4 relative overflow-hidden">
+            <div class="relative z-10 flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-500 border border-blue-500/30">Daily 50 Sprint</span>
+                    <span class="text-xs font-bold text-amber-500 flex items-center gap-1">
+                        <span>🔥</span>
+                        <span>Streak Active</span>
+                    </span>
+                </div>
+                <div class="mt-2">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="stat-sent-count" class="text-2xl font-black text-[var(--text-primary)] font-mono">{{ sent_today }}</span>
+                        <span class="text-xs font-mono text-[var(--text-muted)]">/ {{ daily_target }} Sent</span>
+                    </div>
+                    <!-- Estimated Pipeline Value Added -->
+                    <div class="mt-0.5 flex items-center gap-1 text-xs">
+                        <span class="text-emerald-500 font-bold font-mono">+${{ pipeline_value_today|default(0) }}</span>
+                        <span class="text-[var(--text-muted)] text-[10px]">pipeline added today (~$120/DM)</span>
+                    </div>
+                </div>
+
+                <!-- Live Dynamic Motivation Quote -->
+                <p id="streak-motivation" class="text-[10px] text-[var(--text-secondary)] mt-1.5 font-medium truncate">
+                    {% if sent_today == 0 %}
+                    ⚡ Start morning sprint. 50 prospects ready!
+                    {% elif sent_today < 10 %}
+                    🚀 Momentum building! 10 DM milestone close.
+                    {% elif sent_today < 25 %}
+                    🔥 Locked in! Pushing toward halfway mark.
+                    {% elif sent_today < 50 %}
+                    ⚡ Over 50% conquered! {{ daily_target - sent_today }} remaining.
+                    {% else %}
+                    🏆 Goal crushed! 50/50 target achieved!
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Apple Circular Activity Ring -->
+            {% set pct = (sent_today / daily_target * 100)|round|int if daily_target > 0 else 0 %}
+            {% set pct = 100 if pct > 100 else pct %}
+            {% set circumference = 188 %}
+            {% set offset = circumference - (circumference * pct / 100) %}
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg class="w-20 h-20" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="30" stroke="rgba(120,120,128,0.18)" stroke-width="6" fill="none" />
+                    <circle id="apple-ring-progress" class="apple-ring-circle" cx="40" cy="40" r="30" stroke="url(#appleGradient)" stroke-width="6" stroke-linecap="round" fill="none"
+                            stroke-dasharray="188" stroke-dashoffset="{{ offset }}" />
+                    <defs>
+                        <linearGradient id="appleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0a84ff" />
+                            <stop offset="50%" stop-color="#30d158" />
+                            <stop offset="100%" stop-color="#ffd60a" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span id="ring-pct-text" class="text-sm font-black text-[var(--text-primary)] font-mono leading-none">{{ pct }}%</span>
+                    <span class="text-[9px] uppercase tracking-wider text-[var(--text-muted)] font-bold mt-0.5">Pace</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: 3 Output Metrics (5 cols) -->
+        <div class="lg:col-span-5 grid grid-cols-3 gap-3">
+            
+            <!-- Metric 1: Reply Rate -->
+            <div class="luxury-card stat-card-replies p-3.5 rounded-2xl flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <span class="uppercase tracking-wider font-bold text-[9px] text-purple-500">Replies</span>
+                    <i data-lucide="message-square" class="w-3.5 h-3.5 text-purple-500"></i>
+                </div>
+                <div class="my-1">
+                    <span class="text-xl font-black text-purple-500 font-mono">{{ summary.reply_rate }}%</span>
+                </div>
+                <span class="text-[9px] text-[var(--text-muted)] font-medium">{{ summary.replied_count }} replies</span>
+            </div>
+
+            <!-- Metric 2: Calls Booked -->
+            <div class="luxury-card stat-card-calls p-3.5 rounded-2xl flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <span class="uppercase tracking-wider font-bold text-[9px] text-cyan-500">Calls</span>
+                    <i data-lucide="phone-call" class="w-3.5 h-3.5 text-cyan-500"></i>
+                </div>
+                <div class="my-1">
+                    <span class="text-xl font-black text-cyan-500 font-mono">{{ summary.call_booked_count }}</span>
+                </div>
+                <span class="text-[9px] text-[var(--text-muted)] font-medium">Booked</span>
+            </div>
+
+            <!-- Metric 3: Closed Deals -->
+            <div class="luxury-card stat-card-revenue p-3.5 rounded-2xl flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <span class="uppercase tracking-wider font-bold text-[9px] text-emerald-500">Won</span>
+                    <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-500"></i>
+                </div>
+                <div class="my-1">
+                    <span class="text-xl font-black text-emerald-500 font-mono">${{ "%.0f"|format(summary.total_revenue) }}</span>
+                </div>
+                <span class="text-[9px] text-emerald-600 dark:text-emerald-400/80 font-medium font-mono">{{ summary.closed_won_count }} closed</span>
+            </div>
+
+        </div>
+
+        <!-- Card 3: Mini Conversion Funnel Chart (3 cols) -->
+        <div class="lg:col-span-3 luxury-card p-3.5 rounded-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-1.5">
+                    <span id="chart-title" class="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Conversion</span>
+                    <span class="text-[8px] font-mono px-1 py-0.2 rounded bg-[var(--border-subtle)] text-[var(--text-muted)]">Live</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <div class="flex items-center bg-[var(--bg-input)] p-0.5 rounded-lg border border-[var(--border-subtle)] text-[9px]">
+                        <button type="button" id="tab-funnel" onclick="switchDashboardChart('funnel')" class="px-1.5 py-0.5 rounded font-bold bg-[var(--border-elevated)] text-[var(--text-primary)] transition">Funnel</button>
+                        <button type="button" id="tab-niche" onclick="switchDashboardChart('niche')" class="px-1.5 py-0.5 rounded font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Niches</button>
+                    </div>
+                    <button type="button" onclick="toggleAnalyticsDrawer()" class="p-1 rounded-lg bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition" title="Toggle Detailed Analytics Drawer">
+                        <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="h-14 w-full relative">
+                <canvas id="miniFunnelChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Expandable Detailed Executive Analytics Drawer -->
+    <div id="analytics-drawer" class="hidden luxury-card rounded-2xl p-5 space-y-4 transition-all duration-300">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div class="flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-[var(--accent)]"></i>
+                <h3 class="text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">Detailed Performance Analytics & Market Intelligence</h3>
+            </div>
+            <button onclick="toggleAnalyticsDrawer()" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-1">
+                <span>Close</span>
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Full Funnel -->
+            <div class="p-4 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Outreach Stage Conversion</span>
+                <div class="h-44">
+                    <canvas id="drawerFunnelChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Niche Reply Rates -->
+            <div class="p-4 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Reply Rate by Niche (%)</span>
+                <div class="h-44">
+                    <canvas id="drawerNicheChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if leads and leads|length > 0 %}
+    {% set lead = leads[0] %}
+    <!-- Main Focus Area: Power DM Dispatcher -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Active Prospect Card (8 cols) -->
+        <div class="lg:col-span-8 space-y-4">
+            <div class="luxury-card rounded-2xl p-6 relative">
+                
+                <!-- Lead Header with Dual Status System (Current Stage & Final Outcome) -->
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h2 id="lead-name" class="text-2xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight">{{ lead.business_name }}</h2>
+                            <span id="lead-country-badge" class="px-2.5 py-0.5 rounded text-xs font-bold bg-[var(--border-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                                {{ lead.country }}
+                            </span>
+
+                            <!-- Dual Status Indicator Badges -->
+                            <span id="lead-stage-badge" class="badge-blue px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5 shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span id="lead-stage-text">{{ lead.current_stage or 'Uncontacted' }}</span>
+                            </span>
+
+                            <span id="lead-outcome-badge" class="badge-amber px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5 shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span id="lead-outcome-text">{{ lead.final_outcome or 'In Pipeline' }}</span>
+                            </span>
+
+                            <button onclick="openDispatcherEditModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-[var(--text-secondary)] transition" title="Edit this lead">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2 text-xs sm:text-sm text-[var(--text-muted)]">
+                            <span id="lead-city" class="flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                {{ lead.city if lead.city else lead.country }}
+                            </span>
+                            <span>•</span>
+                            <span id="lead-niche" class="px-2.5 py-0.5 rounded-md bg-[var(--accent-subtle)] text-[var(--accent-text)] text-xs font-semibold border border-[var(--border-subtle)]">
+                                {{ lead.niche }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Live Local Clock Indicator -->
+                    <div class="flex flex-col items-end">
+                        <div id="time-badge" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold {% if lead.time_info.badge_color == 'emerald' %}badge-emerald bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20{% elif lead.time_info.badge_color == 'amber' %}badge-amber bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20{% else %}badge-rose bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20{% endif %}">
+                            <span class="w-2 h-2 rounded-full {% if lead.time_info.badge_color == 'emerald' %}bg-emerald-500 animate-pulse{% elif lead.time_info.badge_color == 'amber' %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
+                            <span id="lead-localtime">{{ lead.time_info.local_time }}</span>
+                            <span>•</span>
+                            <span id="lead-badgetext">{{ lead.time_info.badge_text }}</span>
+                        </div>
+                        <span id="lead-tzname" class="text-xs text-[var(--text-muted)] font-mono mt-1">{{ lead.timezone }}</span>
+                    </div>
+                </div>
+
+                <!-- Cold Outreach Platform Selector (Apple HIG Segmented Control) -->
+                <div class="mt-4 p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Platform:</span>
+                        <div class="apple-segmented-container">
+                            <button type="button" id="channel-btn-instagram" onclick="setOutreachChannel('instagram')" class="apple-segmented-btn active channel-pill-ig" title="Direct Instagram DM">
+                                <i data-lucide="instagram" class="w-4 h-4"></i>
+                                <span>Instagram</span>
+                            </button>
+                            <button type="button" id="channel-btn-whatsapp" onclick="setOutreachChannel('whatsapp')" class="apple-segmented-btn channel-pill-wa" title="WhatsApp 1-Click Message">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                            <button type="button" id="channel-btn-facebook" onclick="setOutreachChannel('facebook')" class="apple-segmented-btn channel-pill-fb" title="Facebook Messenger">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Messenger</span>
+                            </button>
+                            <button type="button" id="channel-btn-linkedin" onclick="setOutreachChannel('linkedin')" class="apple-segmented-btn channel-pill-li" title="LinkedIn InMail / Connect">
+                                <i data-lucide="linkedin" class="w-4 h-4"></i>
+                                <span>LinkedIn</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Channel Contact Identifier -->
+                    <div id="channel-contact-info" class="text-sm font-mono text-[var(--text-secondary)] flex items-center gap-1.5">
+                        <i data-lucide="at-sign" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                        <span id="channel-info-text">{{ lead.ig_handle or 'No Handle' }}</span>
+                    </div>
+                </div>
+
+                <!-- Audited Finding & Pitch Angle -->
+                <div class="mt-4 p-4 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] flex items-start gap-3.5">
+                    <div class="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Audited Vulnerability to Pitch:</span>
+                        <p id="lead-audit-issue" class="text-sm font-medium text-[var(--text-primary)] mt-1 leading-relaxed">{{ lead.audit_issue }}</p>
+                        <div class="flex flex-wrap items-center gap-3.5 mt-2.5 text-xs text-[var(--text-muted)]">
+                            {% if lead.website_url %}
+                            <a id="lead-site-link" href="{{ lead.website_url }}" target="_blank" class="hover:text-[var(--accent)] flex items-center gap-1.5 truncate max-w-xs transition font-medium">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span class="truncate">{{ lead.website_url }}</span>
+                            </a>
+                            {% endif %}
+                            <span id="lead-cms-tag" class="px-2 py-0.5 rounded bg-[var(--border-subtle)] font-mono text-xs text-[var(--text-secondary)] font-semibold">
+                                Stack: {{ lead.detected_cms }}
+                            </span>
+                            {% if lead.ad_link %}
+                            <a id="lead-ad-link" href="{{ lead.ad_link }}" target="_blank" class="text-[var(--accent-text)] hover:underline flex items-center gap-1.5 transition font-medium">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> View Active Ad
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Follow-Up Due Alert Banner (High-Contrast Theme-Aware) -->
+                <div id="followup-alert-banner" class="alert-banner-amber hidden mt-4 p-4 rounded-xl text-sm flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="clock" class="w-5 h-5 text-amber-500 shrink-0"></i>
+                        <div>
+                            <span class="alert-title font-bold">Follow-Up Action Due:</span>
+                            <span id="followup-alert-text" class="alert-desc ml-1">Message was sent with no reply yet.</span>
+                        </div>
+                    </div>
+                    <button onclick="loadFollowUpScript()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition shrink-0 flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        <span>Load Follow-Up Script</span>
+                    </button>
+                </div>
+
+                <!-- Script Editor Box -->
+                <div class="mt-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <label class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Outreach Message</label>
+                            <select id="script-selector" onchange="onScriptSelectChange()" class="luxury-input text-xs sm:text-sm rounded-lg px-3 py-1.5 text-[var(--text-primary)] font-medium focus:outline-none">
+                                <option value="">-- Smart Modular Script (Auto) --</option>
+                                {% for s in scripts %}
+                                <option value="{{ s.id }}">{{ s.name }} ({{ s.category }})</option>
+                                {% endfor %}
+                            </select>
+                            <span id="optimizer-reason" class="text-[11px] text-[var(--text-secondary)] max-w-xs truncate" title=""></span>
+                            <a href="/scripts" class="p-1.5 rounded-lg bg-[var(--border-subtle)] hover:bg-[var(--border-elevated)] text-indigo-400 hover:text-indigo-300 transition" title="Open Script Vault to Edit or Create">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <!-- Portfolio Link Badge -->
+                            <a href="https://degitaldevs.com" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
+                                <i data-lucide="globe" class="w-3 h-3"></i>
+                                <span>Portfolio: degitaldevs.com</span>
+                            </a>
+                            <!-- AI Polish Button -->
+                            <button onclick="aiPolishScript()" id="btn-ai-polish" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 transition">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                1-Click AI Polish
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="script-textarea" rows="5" class="w-full luxury-input rounded-xl p-3.5 text-sm sm:text-base text-[var(--text-primary)] font-sans focus:outline-none leading-relaxed resize-none"></textarea>
+                        <button onclick="copyScriptToClipboard()" title="Copy to clipboard" class="absolute top-3 right-3 p-2 rounded-lg bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-elevated)] transition">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Primary Action Row (Adaptive to Active Channel) -->
+                <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                    
+                    <!-- Main Dynamic Launch Button -->
+                    <button id="btn-primary-launch" onclick="executeCurrentChannelLaunch()" class="flex-1 min-w-[260px] flex items-center justify-center gap-2.5 py-3 px-6 rounded-xl btn-enterprise-primary font-bold text-sm active:scale-[0.99] transition shadow-md">
+                        <i id="btn-launch-icon" data-lucide="send" class="w-4 h-4"></i>
+                        <span id="btn-launch-text">Launch Instagram DM & Copy</span>
+                        <kbd class="kbd-badge px-2 py-0.5 rounded text-xs font-mono text-white/90">Enter</kbd>
+                    </button>
+                        <i id="btn-launch-icon" data-lucide="send" class="w-4 h-4"></i>
+                        <span id="btn-launch-text">Launch Instagram DM & Copy</span>
+                        <kbd class="kbd-badge px-1.5 py-0.5 rounded text-[10px] font-mono text-white/90">Enter</kbd>
+                    </button>
+
+                    <!-- Direct Quick Channel Icons -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-quick-ig" onclick="setOutreachChannel('instagram'); launchInstagramDM();" title="Direct Instagram DM" class="p-2.5 rounded-xl bg-pink-500/10 text-pink-500 hover:bg-pink-500/20 border border-pink-500/20 transition">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </button>
+                        <button id="btn-quick-wa" onclick="setOutreachChannel('whatsapp'); launchWhatsApp();" title="Direct WhatsApp Message" class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border border-emerald-500/20 transition">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </button>
+                        <button id="btn-quick-fb" onclick="setOutreachChannel('facebook'); launchFacebook();" title="Facebook Messenger" class="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 border border-blue-500/20 transition">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        </button>
+                        <button id="btn-quick-li" onclick="setOutreachChannel('linkedin'); launchLinkedIn();" title="LinkedIn Profile" class="p-2.5 rounded-xl bg-sky-500/10 text-sky-500 hover:bg-sky-500/20 border border-sky-500/20 transition">
+                            <i data-lucide="linkedin" class="w-4 h-4"></i>
+                        </button>
+                        <button id="btn-launch-maps" onclick="launchMaps()" title="Google Maps" class="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 border border-amber-500/20 transition">
+                            <i data-lucide="map" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Logging Row (Full Pipeline Stages with High-Contrast Action Pills) -->
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5 pt-3.5 border-t border-[var(--border-subtle)]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="markStatus('sent')" class="btn-status-sent flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs sm:text-sm font-bold transition">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Sent 1st DM [1]
+                        </button>
+                        <button onclick="markStatus('follow_up')" class="btn-status-followup flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 text-xs sm:text-sm font-bold transition" title="Log Follow-up Sent">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Follow-Up Sent [2]
+                        </button>
+                        <button onclick="markStatus('replied')" class="btn-status-replied flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 text-xs sm:text-sm font-bold transition">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Replied [3]
+                        </button>
+                        <button onclick="markStatus('call_booked')" class="btn-status-call flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 text-xs sm:text-sm font-bold transition">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call Booked [4]
+                        </button>
+                        <button onclick="openDealWonModal()" class="btn-status-won flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 text-xs sm:text-sm font-bold transition">
+                            <i data-lucide="award" class="w-3.5 h-3.5"></i> Won Deal!
+                        </button>
+                        <button onclick="markStatus('no_reply')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--border-elevated)] text-xs font-medium transition" title="Cold / Unresponsive">
+                            <i data-lucide="slash" class="w-3.5 h-3.5"></i> No Reply
+                        </button>
+                        <button onclick="markStatus('skipped')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-elevated)] text-xs font-medium transition">
+                            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i> Skip
+                        </button>
+                    </div>
+
+                    <!-- Permanent Delete Button -->
+                    <button onclick="deleteCurrentLead()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20 text-xs font-semibold transition" title="Permanently delete this lead">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right Queue Column (4 cols) with Follow-Up Alert Filters (Clean, Zero Distraction) -->
+        <div class="lg:col-span-4 space-y-4">
+            <div class="luxury-card rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="list" class="w-4 h-4 text-[var(--accent)]"></i>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">Queue Sequence</span>
+                    </div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--border-subtle)] text-[var(--text-muted)]">{{ leads|length }} ready</span>
+                </div>
+
+                <!-- Queue Mode Selector Tabs with Alert Counters -->
+                <div class="flex items-center gap-2 mt-3 pb-3 border-b border-[var(--border-subtle)] text-xs font-bold">
+                    <a href="/?mode=all" class="px-3 py-1.5 rounded-lg transition {% if queue_mode == 'all' or not queue_mode %}bg-blue-600/25 text-blue-500 dark:text-blue-300 border border-blue-500/35 shadow-sm{% else %}text-[var(--text-muted)] hover:text-[var(--text-primary)]{% endif %}">
+                        All Active
+                    </a>
+                    <a href="/?mode=fresh" class="px-3 py-1.5 rounded-lg transition {% if queue_mode == 'fresh' %}bg-blue-600/25 text-blue-500 dark:text-blue-300 border border-blue-500/35 shadow-sm{% else %}text-[var(--text-muted)] hover:text-[var(--text-primary)]{% endif %}">
+                        Fresh ({{ alerts.fresh_count if alerts else '0' }})
+                    </a>
+                    <a href="/?mode=followup" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 {% if queue_mode == 'followup' %}bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/35 shadow-sm{% else %}text-[var(--text-muted)] hover:text-amber-500{% endif %}">
+                        <span>⏰ Follow-Ups</span>
+                        {% if alerts and alerts.followup_due_count > 0 %}
+                        <span class="px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[10px] font-black">{{ alerts.followup_due_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+
+                <!-- Queue List Items -->
+                <div id="queue-container" class="mt-3 space-y-2 max-h-[520px] overflow-y-auto pr-1">
+                    {% for l in leads %}
+                    <div id="queue-item-{{ loop.index0 }}" onclick="selectLead({{ loop.index0 }})" class="queue-item flex items-center justify-between gap-3 p-3 {% if loop.first %}queue-item-active{% endif %}">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-[var(--text-primary)] truncate">{{ l.business_name }}</span>
+                                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--border-subtle)] text-[var(--text-secondary)]">{{ l.country }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
+                                    {% if l.is_followup_due or l.status == 'follow_up_due' %}badge-amber bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40
+                                    {% elif l.status == 'sent' %}badge-emerald bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20
+                                    {% elif l.status == 'follow_up' %}badge-purple bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/20
+                                    {% else %}badge-blue bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20{% endif %}">
+                                    {{ l.followup_badge }}
+                                </span>
+                                <span class="text-xs text-[var(--text-muted)] truncate">{{ l.current_stage or l.niche.split('/')[0] }}</span>
+                            </div>
+                        </div>
+                        <div class="shrink-0 flex flex-col items-end">
+                            <span class="text-xs font-bold font-mono {% if l.time_info.badge_color == 'emerald' %}text-emerald-500{% elif l.time_info.badge_color == 'amber' %}text-amber-500{% else %}text-rose-500{% endif %}">
+                                {{ l.time_info.local_time }}
+                            </span>
+                            <span class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">{{ l.time_info.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+    <!-- Empty Queue State -->
+    <div class="luxury-card rounded-2xl p-12 text-center max-w-md mx-auto my-12">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-[var(--text-primary)]">Queue Complete</h3>
+        <p class="text-xs text-[var(--text-secondary)] mt-1">All qualified leads in your morning batch have been dispatched.</p>
+        <div class="mt-5 flex justify-center gap-2">
+            <a href="/finder" class="px-4 py-2 rounded-xl bg-[var(--text-primary)] text-[var(--bg-root)] font-bold text-xs transition">
+                Harvest New Leads
+            </a>
+            <a href="/leads" class="px-4 py-2 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] font-medium text-xs hover:text-[var(--text-primary)] transition">
+                Import CSV / Paste
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Dispatcher Edit Lead Modal -->
+<div id="modal-dispatcher-edit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-lg w-full border-[var(--border-elevated)] max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-4 h-4 text-[var(--accent)]"></i>
+                Edit Lead & Timing
+            </h3>
+            <button onclick="closeDispatcherEditModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form id="form-disp-edit" onsubmit="submitDispatcherEdit(event)" class="mt-4 space-y-3 text-xs">
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Business Name</label>
+                <input type="text" id="disp-edit-name" name="business_name" required class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Instagram Handle</label>
+                    <input type="text" id="disp-edit-handle" name="ig_handle" placeholder="@username" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">WhatsApp Phone</label>
+                    <input type="text" id="disp-edit-phone" name="whatsapp_phone" placeholder="e.g. 94771234567 or +1..." class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Niche</label>
+                    <select id="disp-edit-niche" name="niche" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--accent-text)] font-semibold mt-1">
+                        <option value="MedSpa / Aesthetics">MedSpa / Aesthetics</option>
+                        <option value="High-Ticket Home Services">High-Ticket Home Services</option>
+                        <option value="Retail & Boutiques">Retail & Boutiques</option>
+                        <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+                        <option value="Professional & B2B Services">Professional & B2B Services</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Preferred Channel</label>
+                    <select id="disp-edit-channel" name="preferred_channel" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+                        <option value="instagram">Instagram</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="facebook">Messenger</option>
+                        <option value="linkedin">LinkedIn</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">Country</label>
+                    <select id="disp-edit-country" name="country" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+                        <option value="LK">🇱🇰 Sri Lanka (Local)</option>
+                        <option value="US">🇺🇸 United States</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="AU">🇦🇺 Australia</option>
+                        <option value="CA">🇨🇦 Canada</option>
+                        <option value="AE">🇦🇪 UAE / Dubai</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-[var(--text-secondary)]">City / Region (Timezone)</label>
+                    <input type="text" id="disp-edit-city" name="city" placeholder="e.g. Colombo, Miami, Dallas, London" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+                </div>
+            </div>
+
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Audited Issue / Hook</label>
+                <input type="text" id="disp-edit-issue" name="audit_issue" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+            </div>
+
+            <div>
+                <label class="font-bold text-[var(--text-secondary)]">Website or Ad Link</label>
+                <input type="text" id="disp-edit-url" name="website_url" class="w-full luxury-input rounded-xl px-3 py-2 text-[var(--text-primary)] mt-1">
+            </div>
+
+            <div class="mt-5 flex justify-between items-center pt-3 border-t border-[var(--border-subtle)]">
+                <button type="button" onclick="deleteFromDispatcherModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20 font-bold flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeDispatcherEditModal()" class="px-3.5 py-1.5 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)]">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-[var(--text-primary)] text-[var(--bg-root)] font-bold">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Won Deal Modal -->
+<div id="modal-deal-won" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="luxury-card p-6 rounded-2xl max-w-sm w-full border-[var(--border-elevated)]">
+        <h3 class="text-base font-bold text-[var(--text-primary)]">🎉 Record Closed Deal</h3>
+        <p class="text-xs text-[var(--text-muted)] mt-1">Enter closed contract value in USD.</p>
+        <div class="mt-3">
+            <label class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">Deal Value ($ USD)</label>
+            <input type="number" id="deal-value-input" value="2500" class="w-full luxury-input rounded-xl px-3.5 py-2 text-emerald-500 font-mono mt-1 font-bold">
+        </div>
+        <div class="mt-5 flex justify-end gap-2">
+            <button onclick="closeDealWonModal()" class="px-3.5 py-1.5 rounded-xl bg-[var(--border-subtle)] text-[var(--text-secondary)] text-xs">Cancel</button>
+            <button onclick="confirmDealWon()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold">Record Win</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // State
+    const leadsQueue = {{ leads|tojson if leads else '[]' }};
+    let currentIndex = 0;
+    let currentChannel = 'instagram';
+    let sentTodayCount = {{ sent_today }};
+    const dailyTarget = {{ daily_target }};
+
+    function openDispatcherEditModal() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        document.getElementById('disp-edit-name').value = lead.business_name || '';
+        document.getElementById('disp-edit-handle').value = lead.ig_handle || '';
+        document.getElementById('disp-edit-phone').value = lead.whatsapp_phone || '';
+        document.getElementById('disp-edit-niche').value = lead.niche || 'General';
+        document.getElementById('disp-edit-channel').value = lead.preferred_channel || 'instagram';
+        document.getElementById('disp-edit-country').value = (lead.country || 'US').toUpperCase();
+        document.getElementById('disp-edit-city').value = lead.city || '';
+        document.getElementById('disp-edit-issue').value = lead.audit_issue || '';
+        document.getElementById('disp-edit-url').value = lead.website_url || '';
+        document.getElementById('modal-dispatcher-edit').classList.remove('hidden');
+    }
+
+    function closeDispatcherEditModal() {
+        document.getElementById('modal-dispatcher-edit').classList.add('hidden');
+    }
+
+    async function submitDispatcherEdit(e) {
+        e.preventDefault();
+        const lead = getCurrentLead();
+        if (!lead) return;
+
+        const formData = new FormData(e.target);
+        formData.append('status', lead.status || 'new');
+        formData.append('deal_value', lead.deal_value || 0);
+
+        try {
+            const res = await fetch(`/api/leads/${lead.id}/edit`, { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Lead details updated successfully!');
+                closeDispatcherEditModal();
+                setTimeout(() => location.reload(), 500);
+            } else {
+                showToast('Failed to save changes', true);
+            }
+        } catch (e) {
+            showToast('Error saving changes', true);
+        }
+    }
+
+    async function deleteCurrentLead() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        if (!confirm(`Are you sure you want to permanently delete "${lead.business_name}"?`)) return;
+
+        try {
+            await fetch(`/api/leads/${lead.id}`, { method: 'DELETE' });
+            showToast('Lead deleted from database');
+
+            leadsQueue.splice(currentIndex, 1);
+            if (currentIndex < leadsQueue.length) {
+                renderLeadCard(currentIndex);
+            } else {
+                location.reload();
+            }
+        } catch (e) {
+            showToast('Failed to delete lead', true);
+        }
+    }
+
+    async function deleteFromDispatcherModal() {
+        closeDispatcherEditModal();
+        await deleteCurrentLead();
+    }
+
+    function getCurrentLead() {
+        if (!leadsQueue || leadsQueue.length === 0) return null;
+        return leadsQueue[currentIndex];
+    }
+
+    // Set & Persist Outreach Channel
+    function setOutreachChannel(channel, saveToDb = true) {
+        currentChannel = channel;
+        const lead = getCurrentLead();
+        if (lead) lead.preferred_channel = channel;
+
+        // Update Apple segmented button styles
+        ['instagram', 'whatsapp', 'facebook', 'linkedin'].forEach(c => {
+            const btn = document.getElementById(`channel-btn-${c}`);
+            if (btn) {
+                if (c === channel) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            }
+        });
+
+        // Update primary launch button label and behavior
+        const btnText = document.getElementById('btn-launch-text');
+        const btnIcon = document.getElementById('btn-launch-icon');
+        const channelInfoText = document.getElementById('channel-info-text');
+
+        if (channel === 'whatsapp') {
+            btnText.textContent = "Launch WhatsApp & Send";
+            btnIcon.setAttribute('data-lucide', 'phone');
+            const phone = lead ? (lead.whatsapp_phone || 'No Phone') : 'No Phone';
+            channelInfoText.textContent = phone;
+        } else if (channel === 'facebook') {
+            btnText.textContent = "Launch Messenger & Copy";
+            btnIcon.setAttribute('data-lucide', 'message-circle');
+            channelInfoText.textContent = lead ? (lead.fb_page_url ? 'Facebook Page Linked' : 'No Page URL') : '';
+        } else if (channel === 'linkedin') {
+            btnText.textContent = "Launch LinkedIn & Copy";
+            btnIcon.setAttribute('data-lucide', 'linkedin');
+            channelInfoText.textContent = lead ? (lead.linkedin_url ? 'LinkedIn Linked' : 'Search Company') : '';
+        } else {
+            // Instagram
+            btnText.textContent = "Launch Instagram DM & Copy";
+            btnIcon.setAttribute('data-lucide', 'send');
+            channelInfoText.textContent = lead ? (lead.ig_handle ? `@${lead.ig_handle.replace('@', '')}` : 'No Handle') : '';
+        }
+        lucide.createIcons();
+
+        // Optionally persist channel choice to backend
+        if (saveToDb && lead) {
+            const formData = new FormData();
+            formData.append('channel', channel);
+            fetch(`/api/leads/${lead.id}/channel`, { method: 'POST', body: formData }).catch(e => console.error(e));
+        }
+    }
+
+    function executeCurrentChannelLaunch() {
+        if (currentChannel === 'whatsapp') {
+            launchWhatsApp();
+        } else if (currentChannel === 'facebook') {
+            launchFacebook();
+        } else if (currentChannel === 'linkedin') {
+            launchLinkedIn();
+        } else {
+            launchInstagramDM();
+        }
+    }
+
+    async function loadScriptForCurrentLead() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        const scriptId = document.getElementById('script-selector').value;
+
+        const formData = new FormData();
+        formData.append('lead_id', lead.id);
+        if (scriptId) formData.append('script_id', scriptId);
+
+        try {
+            const res = await fetch('/api/render-script', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('script-textarea').value = data.rendered_script;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function onScriptSelectChange() {
+        loadScriptForCurrentLead();
+    }
+
+    async function aiPolishScript() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        const btn = document.getElementById('btn-ai-polish');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> Polishing...';
+        lucide.createIcons();
+
+        const formData = new FormData();
+        formData.append('lead_id', lead.id);
+
+        try {
+            const res = await fetch('/api/ai-polish', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('script-textarea').value = data.rendered_script;
+                showToast('AI script hook generated!');
+            }
+        } catch (e) {
+            showToast('AI generation failed', true);
+        } finally {
+            btn.innerHTML = originalHtml;
+            lucide.createIcons();
+        }
+    }
+
+    function copyScriptToClipboard() {
+        const text = document.getElementById('script-textarea').value;
+        navigator.clipboard.writeText(text);
+        showToast('Script copied to clipboard!');
+    }
+
+    function launchInstagramDM() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        copyScriptToClipboard();
+
+        const handle = (lead.ig_handle || '').replace('@', '').trim();
+        if (handle) {
+            window.open(`https://ig.me/m/${handle}`, '_blank');
+        } else {
+            showToast('No IG handle on file. Opening search...', true);
+            window.open(`https://www.instagram.com/explore/tags/${encodeURIComponent(lead.business_name)}`, '_blank');
+        }
+    }
+
+    function launchFacebook() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        copyScriptToClipboard();
+        if (lead.fb_page_url) window.open(lead.fb_page_url, '_blank');
+        else showToast('No Facebook page URL on file', true);
+    }
+
+    function launchWhatsApp() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        const script = encodeURIComponent(document.getElementById('script-textarea').value);
+        let phone = (lead.whatsapp_phone || '').replace(/[^0-9]/g, '');
+        if (phone) {
+            window.open(`https://wa.me/${phone}?text=${script}`, '_blank');
+        } else {
+            showToast('No WhatsApp phone on file! Edit lead to add phone.', true);
+            openDispatcherEditModal();
+        }
+    }
+
+    function launchMaps() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        if (lead.google_maps_url) window.open(lead.google_maps_url, '_blank');
+        else window.open(`https://www.google.com/maps/search/${encodeURIComponent(lead.business_name + ' ' + (lead.city || ''))}`, '_blank');
+    }
+
+    function launchLinkedIn() {
+        const lead = getCurrentLead();
+        if (!lead) return;
+        copyScriptToClipboard();
+        if (lead.linkedin_url) window.open(lead.linkedin_url, '_blank');
+        else window.open(`https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(lead.business_name)}`, '_blank');
+    }
+
+    async function markStatus(status, dealValue = null) {
+        const lead = getCurrentLead();
+        if (!lead) return;
+
+        const scriptId = document.getElementById('script-selector').value || null;
+        const formData = new FormData();
+        formData.append('status', status);
+        formData.append('channel', currentChannel);
+        if (scriptId) formData.append('script_id', scriptId);
+        if (dealValue) formData.append('deal_value', dealValue);
+
+        try {
+            await fetch(`/api/leads/${lead.id}/status`, { method: 'POST', body: formData });
+            
+            // Dopamine Gamification Reaction!
+            if (status === 'sent' || status === 'follow_up') {
+                sentTodayCount++;
+                triggerConfettiBurst();
+                
+                // Milestone checks
+                if (sentTodayCount === 10 || sentTodayCount === 25 || sentTodayCount === 50) {
+                    triggerMegaConfetti();
+                    showToast(`🔥 MILESTONE CRUSHED: ${sentTodayCount} DMs Dispatched! Keep going!`);
+                } else {
+                    showToast(`Marked ${status} via ${currentChannel.toUpperCase()}! (+$120 Pipeline Added)`);
+                }
+
+                // Update Ring & Counters
+                updateActivityRing(sentTodayCount);
+            } else if (status === 'closed_won') {
+                triggerMegaConfetti();
+                showToast(`🏆 DEAL CLOSED! $${dealValue || 2500} recorded to DegitalDevs revenue!`);
+            } else {
+                showToast(`Marked as ${status}!`);
+            }
+
+            currentIndex++;
+            if (currentIndex < leadsQueue.length) {
+                renderLeadCard(currentIndex);
+            } else {
+                location.reload();
+            }
+        } catch (e) {
+            showToast('Error updating status', true);
+        }
+    }
+
+    function updateActivityRing(count) {
+        const statSentEl = document.getElementById('stat-sent-count');
+        if (statSentEl) statSentEl.textContent = count;
+
+        const pct = Math.min(100, Math.round((count / dailyTarget) * 100));
+        const ringCircle = document.getElementById('apple-ring-progress');
+        const ringPct = document.getElementById('ring-pct-text');
+        
+        if (ringPct) ringPct.textContent = `${pct}%`;
+        if (ringCircle) {
+            const circumference = 188;
+            const offset = circumference - (circumference * pct / 100);
+            ringCircle.style.strokeDashoffset = offset;
+        }
+    }
+
+    function updateQueueHighlight(idx) {
+        document.querySelectorAll('.queue-item').forEach((el, i) => {
+            if (i === idx) {
+                el.classList.add('queue-item-active');
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                el.classList.remove('queue-item-active');
+            }
+        });
+    }
+
+    function selectFollowUpScriptOption() {
+        const selector = document.getElementById('script-selector');
+        for (let opt of selector.options) {
+            if (opt.text.toLowerCase().includes('follow-up') || opt.text.toLowerCase().includes('follow up')) {
+                selector.value = opt.value;
+                break;
+            }
+        }
+    }
+
+    function loadFollowUpScript() {
+        selectFollowUpScriptOption();
+        loadScriptForCurrentLead();
+        showToast('Loaded 48h Follow-Up Script Template!');
+    }
+
+    function selectLead(idx) {
+        currentIndex = idx;
+        renderLeadCard(idx);
+    }
+
+    function renderLeadCard(idx) {
+        const lead = leadsQueue[idx];
+        if (!lead) return;
+
+        updateQueueHighlight(idx);
+
+        document.getElementById('lead-name').textContent = lead.business_name;
+        document.getElementById('lead-country-badge').textContent = lead.country;
+        document.getElementById('lead-city').innerHTML = `<i data-lucide="map-pin" class="w-3 h-3"></i> ${lead.city || lead.country}`;
+        document.getElementById('lead-niche').textContent = lead.niche;
+        document.getElementById('lead-localtime').textContent = lead.time_info.local_time;
+        document.getElementById('lead-badgetext').textContent = lead.time_info.badge_text;
+        document.getElementById('lead-tzname').textContent = lead.timezone;
+        document.getElementById('lead-audit-issue').textContent = lead.audit_issue;
+        document.getElementById('lead-cms-tag').textContent = `Stack: ${lead.detected_cms}`;
+
+        // Dual Status System update
+        const stageText = document.getElementById('lead-stage-text');
+        const outcomeText = document.getElementById('lead-outcome-text');
+        if (stageText) stageText.textContent = lead.current_stage || 'Uncontacted';
+        if (outcomeText) outcomeText.textContent = lead.final_outcome || 'In Pipeline';
+
+        // Set preferred outreach channel
+        const savedChannel = lead.preferred_channel || (lead.whatsapp_phone ? 'whatsapp' : 'instagram');
+        setOutreachChannel(savedChannel, false);
+
+        // Follow-Up Alert Banner logic
+        const banner = document.getElementById('followup-alert-banner');
+        if (lead.is_followup_due || lead.status === 'follow_up_due' || (lead.status === 'sent' && lead.contact_age_text)) {
+            banner.classList.remove('hidden');
+            const alertText = document.getElementById('followup-alert-text');
+            if (lead.is_followup_due || lead.status === 'follow_up_due') {
+                alertText.textContent = `Initial message sent ${lead.contact_age_text || '2 days ago'} with no reply. Follow-up is now due!`;
+                selectFollowUpScriptOption();
+            } else {
+                alertText.textContent = `Contacted ${lead.contact_age_text || 'recently'}. Awaiting response.`;
+            }
+        } else {
+            banner.classList.add('hidden');
+        }
+
+        // Optimizer: pre-select the template it learned works best (you can still change it).
+        const reasonEl = document.getElementById('optimizer-reason');
+        const isFollowUp = lead.is_followup_due || lead.status === 'follow_up_due';
+        if (!isFollowUp && lead.optimizer && lead.optimizer.script_id) {
+            const sel = document.getElementById('script-selector');
+            if ([...sel.options].some(o => o.value === String(lead.optimizer.script_id))) {
+                sel.value = String(lead.optimizer.script_id);
+            }
+        }
+        if (reasonEl) {
+            const r = (lead.optimizer && lead.optimizer.reason) || '';
+            reasonEl.textContent = isFollowUp ? '' : r;
+            reasonEl.title = r;
+        }
+
+        loadScriptForCurrentLead();
+        lucide.createIcons();
+    }
+
+    function openDealWonModal() {
+        document.getElementById('modal-deal-won').classList.remove('hidden');
+    }
+
+    function closeDealWonModal() {
+        document.getElementById('modal-deal-won').classList.add('hidden');
+    }
+
+    function confirmDealWon() {
+        const val = parseFloat(document.getElementById('deal-value-input').value) || 2000;
+        closeDealWonModal();
+        markStatus('closed_won', val);
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            executeCurrentChannelLaunch();
+        } else if (e.key === '1') {
+            markStatus('sent');
+        } else if (e.key === '2') {
+            markStatus('follow_up');
+        } else if (e.key === '3') {
+            markStatus('replied');
+        } else if (e.key === '4') {
+            markStatus('call_booked');
+        }
+    });
+
+    // Initial load
+    if (leadsQueue.length > 0) {
+        renderLeadCard(0);
+    }
+
+    // Chart State & Toggling
+    let currentChartMode = 'funnel';
+    let analyticsDrawerOpen = false;
+
+    function switchDashboardChart(mode) {
+        currentChartMode = mode;
+        const btnFunnel = document.getElementById('tab-funnel');
+        const btnNiche = document.getElementById('tab-niche');
+        const titleEl = document.getElementById('chart-title');
+
+        if (mode === 'funnel') {
+            titleEl.textContent = 'Conversion';
+            btnFunnel.className = 'px-1.5 py-0.5 rounded font-bold bg-[var(--border-elevated)] text-[var(--text-primary)] transition';
+            btnNiche.className = 'px-1.5 py-0.5 rounded font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+        } else {
+            titleEl.textContent = 'Niche %';
+            btnNiche.className = 'px-1.5 py-0.5 rounded font-bold bg-[var(--border-elevated)] text-[var(--text-primary)] transition';
+            btnFunnel.className = 'px-1.5 py-0.5 rounded font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+        }
+        renderDashboardCharts();
+    }
+
+    function toggleAnalyticsDrawer() {
+        analyticsDrawerOpen = !analyticsDrawerOpen;
+        const drawer = document.getElementById('analytics-drawer');
+        if (analyticsDrawerOpen) {
+            drawer.classList.remove('hidden');
+            renderDrawerCharts();
+        } else {
+            drawer.classList.add('hidden');
+        }
+    }
+
+    const nicheStatsData = {{ summary.niche_stats|tojson if summary and summary.niche_stats else '[]' }};
+
+    // Render Minimalist Charts on the First Page
+    window.renderDashboardCharts = function() {
+        const chartEl = document.getElementById('miniFunnelChart');
+        if (!chartEl) return;
+        const ctx = chartEl.getContext('2d');
+        if (window.activeMiniChart) window.activeMiniChart.destroy();
+
+        const isDark = !document.documentElement.className.includes('theme-apple-light') && !document.documentElement.className.includes('theme-chalk');
+        const colorText = isDark ? '#98989d' : '#475569';
+
+        if (currentChartMode === 'funnel') {
+            window.activeMiniChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Sent', 'Replies', 'Calls', 'Won'],
+                    datasets: [{
+                        data: [
+                            {{ summary.sent_count }},
+                            {{ summary.replied_count }},
+                            {{ summary.call_booked_count }},
+                            {{ summary.closed_won_count }}
+                        ],
+                        backgroundColor: isDark ? [
+                            'rgba(10, 132, 255, 0.55)',
+                            'rgba(191, 90, 242, 0.65)',
+                            'rgba(100, 210, 255, 0.7)',
+                            'rgba(48, 209, 88, 0.85)'
+                        ] : [
+                            'rgba(0, 113, 227, 0.75)',
+                            'rgba(147, 51, 234, 0.75)',
+                            'rgba(2, 132, 199, 0.75)',
+                            'rgba(22, 163, 74, 0.85)'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { display: false },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: colorText, font: { size: 9, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        } else {
+            const labels = nicheStatsData.map(n => n.niche.split(' ')[0]);
+            const rates = nicheStatsData.map(n => n.reply_rate);
+            window.activeMiniChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length > 0 ? labels : ['MedSpa', 'Home', 'Retail'],
+                    datasets: [{
+                        data: rates.length > 0 ? rates : [18.5, 14.2, 11.0],
+                        backgroundColor: isDark ? 'rgba(10, 132, 255, 0.65)' : 'rgba(0, 113, 227, 0.75)',
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { display: false },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: colorText, font: { size: 9, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (analyticsDrawerOpen) {
+            renderDrawerCharts();
+        }
+    };
+
+    function renderDrawerCharts() {
+        const isDark = !document.documentElement.className.includes('theme-apple-light') && !document.documentElement.className.includes('theme-chalk');
+        const colorText = isDark ? '#98989d' : '#475569';
+        const colorGrid = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)';
+
+        // Drawer Funnel Chart
+        const dfEl = document.getElementById('drawerFunnelChart');
+        if (dfEl) {
+            const ctx = dfEl.getContext('2d');
+            if (window.activeDrawerFunnel) window.activeDrawerFunnel.destroy();
+            window.activeDrawerFunnel = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Contacted', 'Replies', 'Calls Booked', 'Deals Won'],
+                    datasets: [{
+                        data: [
+                            {{ summary.sent_count }},
+                            {{ summary.replied_count }},
+                            {{ summary.call_booked_count }},
+                            {{ summary.closed_won_count }}
+                        ],
+                        backgroundColor: isDark ? [
+                            'rgba(255, 255, 255, 0.12)',
+                            'rgba(191, 90, 242, 0.5)',
+                            'rgba(100, 210, 255, 0.5)',
+                            'rgba(48, 209, 88, 0.7)'
+                        ] : [
+                            'rgba(0, 0, 0, 0.08)',
+                            'rgba(147, 51, 234, 0.7)',
+                            'rgba(2, 132, 199, 0.7)',
+                            'rgba(22, 163, 74, 0.8)'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: colorGrid }, ticks: { color: colorText, font: { size: 9 } } },
+                        x: { grid: { display: false }, ticks: { color: colorText, font: { size: 9, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        // Drawer Niche Chart
+        const dnEl = document.getElementById('drawerNicheChart');
+        if (dnEl) {
+            const ctx = dnEl.getContext('2d');
+            if (window.activeDrawerNiche) window.activeDrawerNiche.destroy();
+            const labels = nicheStatsData.map(n => n.niche);
+            const rates = nicheStatsData.map(n => n.reply_rate);
+            window.activeDrawerNiche = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length > 0 ? labels : ['MedSpa', 'Home Services', 'Retail'],
+                    datasets: [{
+                        data: rates.length > 0 ? rates : [18.5, 14.2, 11.0],
+                        backgroundColor: isDark ? 'rgba(10, 132, 255, 0.5)' : 'rgba(0, 113, 227, 0.7)',
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: colorGrid }, ticks: { color: colorText, font: { size: 9 }, callback: v => v + '%' } },
+                        x: { grid: { display: false }, ticks: { color: colorText, font: { size: 9 } } }
+                    }
+                }
+            });
+        }
+    }
+
+    // ==========================================================
+    // Multi-Market Live World Clocks (LK, UK, AUS, USA, CAN, UAE)
+    // ==========================================================
+    const worldClocks = [
+        { id: 'lk', tz: 'Asia/Colombo' },
+        { id: 'uk', tz: 'Europe/London' },
+        { id: 'au', tz: 'Australia/Sydney' },
+        { id: 'us', tz: 'America/New_York' },
+        { id: 'ca', tz: 'America/Toronto' },
+        { id: 'ae', tz: 'Asia/Dubai' }
+    ];
+
+    function updateWorldClocks() {
+        const now = new Date();
+        worldClocks.forEach(c => {
+            try {
+                const timeStr = new Intl.DateTimeFormat('en-US', {
+                    timeZone: c.tz,
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                }).format(now);
+
+                const hour24 = parseInt(new Intl.DateTimeFormat('en-US', {
+                    timeZone: c.tz,
+                    hour: 'numeric',
+                    hour12: false
+                }).format(now), 10);
+
+                const timeEl = document.getElementById(`clock-time-${c.id}`);
+                const badgeEl = document.getElementById(`clock-badge-${c.id}`);
+
+                if (timeEl) timeEl.textContent = timeStr;
+                if (badgeEl) {
+                    if (hour24 >= 9 && hour24 < 18) {
+                        badgeEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                    } else if (hour24 >= 18 && hour24 < 22) {
+                        badgeEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+                    } else {
+                        badgeEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-500/80';
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        });
+    }
+    setInterval(updateWorldClocks, 1000);
+    updateWorldClocks();
+
+    // ==========================================================
+    // Outreach Sprint Session Stopwatch Timer
+    // ==========================================================
+    let sessionSeconds = 0;
+    let sessionTimerActive = true;
+    let timerInterval = null;
+
+    function formatSessionTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function updateSessionTimerDisplay() {
+        const el = document.getElementById('session-timer-display');
+        if (el) el.textContent = formatSessionTime(sessionSeconds);
+
+        const paceEl = document.getElementById('session-pace-text');
+        if (paceEl) {
+            if (sessionSeconds > 0 && sentTodayCount > 0) {
+                const secPerDm = Math.round(sessionSeconds / sentTodayCount);
+                if (secPerDm <= 54) {
+                    paceEl.textContent = `⚡ Fast: ~${secPerDm}s/DM`;
+                    paceEl.className = 'text-[9px] font-bold text-emerald-500';
+                } else {
+                    paceEl.textContent = `Pace: ~${secPerDm}s/DM`;
+                    paceEl.className = 'text-[9px] font-medium text-amber-500';
+                }
+            } else {
+                paceEl.textContent = 'Sprint Target: < 45m';
+                paceEl.className = 'text-[9px] font-medium text-[var(--text-muted)]';
+            }
+        }
+    }
+
+    function toggleSessionTimer() {
+        sessionTimerActive = !sessionTimerActive;
+        const btn = document.getElementById('btn-session-timer-toggle');
+        if (sessionTimerActive) {
+            if (btn) btn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5 text-amber-500"></i>';
+            startTimerLoop();
+        } else {
+            if (btn) btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 text-emerald-500"></i>';
+            clearInterval(timerInterval);
+        }
+        lucide.createIcons();
+    }
+
+    function resetSessionTimer() {
+        sessionSeconds = 0;
+        updateSessionTimerDisplay();
+    }
+
+    function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (sessionTimerActive) {
+                sessionSeconds++;
+                updateSessionTimerDisplay();
+            }
+        }, 1000);
+    }
+    startTimerLoop();
+
+    renderDashboardCharts();
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full theme-apple-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadFlow • DEGITALDEVS Enterprise Outreach Engine</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/static/images/degitaldevs-favicon.png">
+    <link rel="apple-touch-icon" href="/static/images/degitaldevs-favicon.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti for Apple-grade Gamification Dopamine Bursts -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <!-- Custom Enterprise Stylesheet -->
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script>
+        // Apply saved theme immediately before render
+        (function() {
+            const saved = localStorage.getItem('leadflow_theme') || 'theme-apple-dark';
+            document.documentElement.className = 'h-full ' + saved;
+        })();
+    </script>
+</head>
+<body class="h-full flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Bar (Apple Frosted Glass) -->
+    <header class="h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-2xl sticky top-0 z-50 px-6 flex items-center justify-between">
+        
+        <!-- Left: Official DEGITALDEVS Brand Banner -->
+        <div class="flex items-center gap-3">
+            <a href="/" class="flex items-center gap-2.5 group">
+                <img src="/static/images/degitaldevs-banner.png" alt="DEGITALDEVS" class="h-7 w-auto object-contain filter drop-shadow">
+                <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold">v2.4.0</span>
+            </a>
+            <a href="https://degitaldevs.com" target="_blank" class="hidden lg:inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:underline border-l border-[var(--border-subtle)] pl-3">
+                <span>degitaldevs.com</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+        </div>
+
+        <!-- Center: Enterprise Navigation Tabs (Apple Segmented Style) -->
+        <nav class="hidden md:flex items-center gap-1 bg-[var(--bg-input)] p-1 rounded-xl border border-[var(--border-subtle)]">
+            <a href="/" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold {% if page == 'dispatcher' %}bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-sm{% else %}text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %} transition">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-blue-400"></i>
+                Power DM Mode
+            </a>
+            <a href="/leads" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold {% if page == 'leads' %}bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-sm{% else %}text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %} transition">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+                Leads Directory
+            </a>
+            <a href="/finder" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold {% if page == 'finder' %}bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-sm{% else %}text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %} transition">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-amber-400"></i>
+                Ad Harvester
+            </a>
+            <a href="/scripts" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold {% if page == 'scripts' %}bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-sm{% else %}text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %} transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-purple-400"></i>
+                Script Vault
+            </a>
+            <a href="/analytics" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold {% if page == 'analytics' %}bg-blue-600/20 text-blue-400 border border-blue-500/30 shadow-sm{% else %}text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)]{% endif %} transition">
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                Analytics
+            </a>
+        </nav>
+
+        <!-- Right Controls: Alerts Bell, Theme Selector, Telegram & Settings -->
+        <div class="flex items-center gap-2.5">
+
+            <!-- Follow-Up Alerts Notification Bell System -->
+            {% if alerts and alerts.followup_due_count > 0 %}
+            <a href="/?mode=followup" title="{{ alerts.followup_due_count }} follow-ups require immediate action" class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 rounded-lg border border-amber-500/40 transition">
+                <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span class="hidden sm:inline">Follow-Ups</span>
+                <span class="px-1.5 py-0.2 rounded-full bg-amber-400 text-black font-extrabold text-[10px]">{{ alerts.followup_due_count }}</span>
+            </a>
+            {% else %}
+            <span class="hidden sm:flex items-center gap-1 px-2.5 py-1 text-xs text-[var(--text-muted)] rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]" title="All follow-ups caught up!">
+                <i data-lucide="bell" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span class="text-[10px] font-mono">0 Due</span>
+            </span>
+            {% endif %}
+
+            <!-- Apple Ecosystem Theme Selector -->
+            <div class="flex items-center gap-1.5 bg-[var(--bg-input)] px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] text-xs">
+                <i data-lucide="palette" class="w-3 h-3 text-[var(--accent)]"></i>
+                <select id="themeSelector" onchange="changeTheme(this.value)" class="bg-transparent text-xs text-[var(--text-secondary)] focus:outline-none cursor-pointer">
+                    <option value="theme-apple-dark"> Apple Space Black</option>
+                    <option value="theme-apple-light"> Apple Studio Light</option>
+                    <option value="theme-apple-midnight"> Apple Midnight Navy</option>
+                </select>
+            </div>
+
+            <!-- Telegram Push -->
+            <button onclick="pushToTelegramModal()" title="Push next lead to Telegram" class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 rounded-lg border border-sky-500/30 transition">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Telegram</span>
+            </button>
+
+            <!-- Settings Icon -->
+            <a href="/settings" class="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--border-subtle)] rounded-lg transition" title="Settings">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 overflow-y-auto p-6 max-w-7xl w-full mx-auto space-y-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Minimalist Luxury Footer -->
+    <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4 px-6 text-center text-xs text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto w-full">
+        <div class="flex items-center gap-2">
+            <span class="font-bold text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">DEGITALDEVS</span>
+            <span>•</span>
+            <span>LeadFlow Engine v2.4.0 Elite</span>
+        </div>
+        <div class="text-[11px]">
+            Designed & Engineered by <span class="font-bold text-[var(--text-primary)]">DEGITALDEVS</span>
+        </div>
+    </footer>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-xl luxury-card text-xs">
+        <div id="toast-icon" class="w-4 h-4 text-emerald-400">
+            <i data-lucide="check" class="w-4 h-4"></i>
+        </div>
+        <span id="toast-message" class="font-medium text-[var(--text-primary)]">Action completed</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function triggerConfettiBurst() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 40,
+                    spread: 60,
+                    origin: { y: 0.85 },
+                    colors: ['#0a84ff', '#30d158', '#ffd60a', '#bf5af2']
+                });
+            }
+        }
+
+        function triggerMegaConfetti() {
+            if (typeof confetti === 'function') {
+                const count = 200;
+                const defaults = { origin: { y: 0.7 } };
+                function fire(particleRatio, opts) {
+                    confetti(Object.assign({}, defaults, opts, {
+                        particleCount: Math.floor(count * particleRatio)
+                    }));
+                }
+                fire(0.25, { spread: 26, startVelocity: 55 });
+                fire(0.2, { spread: 60 });
+                fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+                fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+                fire(0.1, { spread: 120, startVelocity: 45 });
+            }
+        }
+
+        function changeTheme(themeName) {
+            document.documentElement.className = 'h-full ' + themeName;
+            localStorage.setItem('leadflow_theme', themeName);
+            if (window.renderDashboardCharts) {
+                window.renderDashboardCharts();
+            }
+        }
+
+        // Set initial selector value
+        (function() {
+            const current = localStorage.getItem('leadflow_theme') || 'theme-apple-dark';
+            const sel = document.getElementById('themeSelector');
+            if (sel) sel.value = current;
+        })();
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            if (isError) {
+                iconEl.className = 'w-4 h-4 text-rose-400';
+                iconEl.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4"></i>';
+            } else {
+                iconEl.className = 'w-4 h-4 text-emerald-400';
+                iconEl.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        async function pushToTelegramModal() {
+            try {
+                const res = await fetch('/api/telegram/push-next', { method: 'POST' });
+                const data = await res.json();
+                showToast(data.message, !data.success);
+            } catch (e) {
+                showToast('Failed to connect to Telegram', true);
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
