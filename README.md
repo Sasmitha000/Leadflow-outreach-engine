@@ -1,5 +1,7 @@
 # LeadFlow: Lead Sourcing and Human-in-the-Loop Outreach for a Web Agency
 
+[![tests](https://github.com/Sasmitha000/Leadflow-outreach-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/Sasmitha000/Leadflow-outreach-engine/actions/workflows/tests.yml)
+
 LeadFlow finds local businesses that could use a better website or booking funnel, audits their
 online presence, drafts a tailored first message for each one, and helps one person send those
 messages quickly from a laptop or phone. It then **learns from the replies** which message, niche,
